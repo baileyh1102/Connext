@@ -79,7 +79,7 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
   const textareaRef = useRef(null)
   const prevMessageCountRef = useRef(messages.length) // tracks the last known count, to detect real additions vs. edits/deletes
   const lastChannelIdRef = useRef(selectedChannelId) // tracks which channel we were last viewing
-  const pendingChannelScrollRef = useRef(false) // set true the moment we switch channels, cleared once we've scrolled for it
+  const pendingChannelScrollRef = useRef(true) // set true the moment we switch channels, cleared once we've scrolled for it
   const [pendingFile, setPendingFile] = useState(null) // a file selected but not yet sent
   const [previewUrl, setPreviewUrl] = useState(null) // an object URL for showing an image/video preview
   const [viewingProfile, setViewingProfile] = useState(null) // the profile object currently shown in the popup

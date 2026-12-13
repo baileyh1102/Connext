@@ -226,6 +226,9 @@ function ChannelSidebar({ selectedChannel, setSelectedChannel, selectedServer, o
   useEffect(() => {
     const prev = prevSelectedIdRef.current
     prevSelectedIdRef.current = selectedChannel?.id ?? null
+    if (selectedChannel?.id && selectedServer?.id && selectedChannel.server_id === selectedServer.id) {
+      try { localStorage.setItem(`connext:lastChannel:${selectedServer.id}`, String(selectedChannel.id)) } catch (e) {}
+    }
     if (prev && prev !== selectedChannel?.id) markChannelRead(prev)
   }, [selectedChannel?.id])
 
@@ -313,10 +316,16 @@ function ChannelSidebar({ selectedChannel, setSelectedChannel, selectedServer, o
       refreshUnreadStatus(channelRows || [])
 
       if (channelRows && channelRows.length > 0) {
+        let startChannel = channelRows[0]
+        try {
+          const savedId = localStorage.getItem(`connext:lastChannel:${selectedServer.id}`)
+          const saved = savedId && channelRows.find((c) => String(c.id) === savedId)
+          if (saved) startChannel = saved
+        } catch (e) {}
         const currentIsStillValid = channelRows.some((c) => c.id === selectedChannel?.id)
         if (!currentIsStillValid) {
-          setSelectedChannel(channelRows[0])
-          markChannelRead(channelRows[0].id)
+          setSelectedChannel(startChannel)
+          markChannelRead(startChannel.id)
         }
       } else {
         setSelectedChannel(null)
