@@ -295,7 +295,7 @@ useEffect(() => {
 
     return (
     <div
-      className="relative flex-1 overflow-y-auto bg-gray-100 md:[background-image:var(--home-bg)] md:bg-cover md:bg-center"
+      className="relative flex-1 overflow-y-auto overflow-x-hidden touch-pan-y bg-gray-100 md:[background-image:var(--home-bg)] md:bg-cover md:bg-center"
       style={{ '--home-bg': `url(${homeBg})` }}
     >
       {(bubblesRevealed || window.innerWidth >= 768) && (
