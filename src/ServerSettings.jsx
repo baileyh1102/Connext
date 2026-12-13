@@ -695,6 +695,13 @@ function ServerSettings({ server, currentUserId, onClose, onDeleteServer, onLeav
             // Same story — CategorySettings doesn't delete from the DB itself.
             // Channels inside become uncategorized automatically via the
             // ON DELETE SET NULL foreign key, no extra cleanup needed here.
+            const { data: doomedRows } = await supabase.from('channels').select('id').eq('category_id', categoryId)
+            const doomed = (doomedRows || []).map((c) => c.id)
+            if (doomed.length) {
+              await supabase.from('messages').delete().in('channel_id', doomed)
+              await supabase.from('channels').delete().in('id', doomed)
+              setChannels((current) => current.filter((c) => !doomed.includes(c.id)))
+            }
             await supabase.from('channel_categories').delete().eq('id', categoryId)
             setCategories((current) => current.filter((c) => c.id !== categoryId))
           }}

@@ -146,7 +146,7 @@ function CategorySettings({ category, server, onClose, onDeleted, onUpdated }) {
   }
 
   const handleDelete = () => {
-    if (window.confirm(`Delete "${category.name}"? Channels inside will become uncategorized. This cannot be undone.`)) {
+    if (window.confirm(`Delete "${category.name}" and ALL the channels inside it, along with every message in them? This cannot be undone.`)) {
       onDeleted(category.id)
       onClose()
     }

@@ -223,6 +223,8 @@ function ChannelSidebar({ selectedChannel, setSelectedChannel, selectedServer, o
 
   const [mutedChannelIds, setMutedChannelIds] = useState(new Set())
   const prevSelectedIdRef = useRef(null)
+  const selectedRef = useRef(null)
+  selectedRef.current = selectedChannel
   useEffect(() => {
     const prev = prevSelectedIdRef.current
     prevSelectedIdRef.current = selectedChannel?.id ?? null
@@ -322,7 +324,7 @@ function ChannelSidebar({ selectedChannel, setSelectedChannel, selectedServer, o
           const saved = savedId && channelRows.find((c) => String(c.id) === savedId)
           if (saved) startChannel = saved
         } catch (e) {}
-        const currentIsStillValid = channelRows.some((c) => c.id === selectedChannel?.id)
+        const currentIsStillValid = channelRows.some((c) => c.id === selectedRef.current?.id)
         if (!currentIsStillValid) {
           setSelectedChannel(startChannel)
           markChannelRead(startChannel.id)
@@ -388,6 +390,13 @@ function ChannelSidebar({ selectedChannel, setSelectedChannel, selectedServer, o
   }
 
   const handleCategoryDeleted = async (categoryId) => {
+    const { data: doomedRows } = await supabase.from('channels').select('id').eq('category_id', categoryId)
+    const doomed = (doomedRows || []).map((c) => c.id)
+    if (doomed.length) {
+      await supabase.from('messages').delete().in('channel_id', doomed)
+      await supabase.from('channels').delete().in('id', doomed)
+      setChannels((current) => current.filter((c) => !doomed.includes(c.id)))
+    }
     await supabase.from('channel_categories').delete().eq('id', categoryId)
     setCategories((current) => current.filter((c) => c.id !== categoryId))
   }
