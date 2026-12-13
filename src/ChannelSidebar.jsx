@@ -184,7 +184,7 @@ function UncategorizedDroppable({ children }) {
   )
 }
 
-function ChannelSidebar({ selectedChannel, setSelectedChannel, selectedServer, onOpenServerSettings, currentUserId }) {
+function ChannelSidebar({ selectedChannel, setSelectedChannel, selectedServer, onOpenServerSettings, currentUserId, onChannelPicked }) {
   const [channels, setChannels] = useState([])
   const [categories, setCategories] = useState([])
   const [collapsedCategories, setCollapsedCategories] = useState(new Set())
@@ -581,7 +581,7 @@ function ChannelSidebar({ selectedChannel, setSelectedChannel, selectedServer, o
                     key={ch.id}
                     ch={ch}
                     isSelected={selectedChannel?.id === ch.id}
-                    onSelect={() => { setSelectedChannel(ch); markChannelRead(ch.id) }}
+                    onSelect={() => { setSelectedChannel(ch); markChannelRead(ch.id); onChannelPicked?.() }}
                     onOpenSettings={setEditingChannel}
                     canManageChannels={canManageChannels}
                     isUnread={unreadChannelIds.has(ch.id)}
@@ -599,7 +599,7 @@ function ChannelSidebar({ selectedChannel, setSelectedChannel, selectedServer, o
                     category={cat}
                     channels={grouped[cat.id] || []}
                     selectedChannel={selectedChannel}
-                    onSelectChannel={(ch) => { setSelectedChannel(ch); markChannelRead(ch.id) }}
+                    onSelectChannel={(ch) => { setSelectedChannel(ch); markChannelRead(ch.id); onChannelPicked?.() }}
                     onOpenChannelSettings={setEditingChannel}
                     onOpenCategorySettings={setEditingCategory}
                     canManageChannels={canManageChannels}

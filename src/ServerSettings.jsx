@@ -357,6 +357,7 @@ function ServerSettings({ server, currentUserId, onClose, onDeleteServer, onLeav
           <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden touch-pan-y p-4 md:p-6 min-w-0">
             {activeTab === 'templates' && (
               <TeamTemplatePicker
+                onCreated={onTemplateCreated}
                 server={server}
                 currentUserId={currentUserId}
                 canManageChannels={canManageChannels}

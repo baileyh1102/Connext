@@ -17,7 +17,7 @@ const FULL_ACCESS = {
   can_edit_delete_own: true,
 }
 
-export default function TeamTemplatePicker({ server, currentUserId, canManageChannels }) {
+export default function TeamTemplatePicker({ server, currentUserId, canManageChannels, onCreated }) {
   const [selected, setSelected] = useState(null)
   const [makePrivate, setMakePrivate] = useState(false)
   const [creating, setCreating] = useState(false)
@@ -87,7 +87,7 @@ export default function TeamTemplatePicker({ server, currentUserId, canManageCha
       position: i + 1,
       created_by: currentUserId,
     }))
-    const { error: chErr } = await supabase.from('channels').insert(rows)
+    const { data: newChannels, error: chErr } = await supabase.from('channels').insert(rows).select()
     if (chErr) return fail(chErr)
 
     let msg = `Created "${selected.name}" with ${selected.channels.length} channels.`
@@ -95,6 +95,7 @@ export default function TeamTemplatePicker({ server, currentUserId, canManageCha
       msg += ' Only you can see it for now. Add people under Categories → this team → Permissions.'
     }
     setMessage(msg)
+    if (onCreated) onCreated([...(newChannels || [])].sort((a, b) => a.position - b.position)[0])
     setSelected(null)
     setCreating(false)
   }

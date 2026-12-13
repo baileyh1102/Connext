@@ -917,6 +917,7 @@ function App() {
               setSelectedChannel={setSelectedChannel}
               selectedServer={selectedServer}
               onOpenServerSettings={() => setShowServerSettings(true)}
+              onChannelPicked={() => setMobileSidebarOpen(false)}
               currentUserId={session.user.id}
             />
           </div>
@@ -1178,6 +1179,13 @@ function App() {
             server={selectedServer}
             currentUserId={session.user.id}
             onClose={() => setShowServerSettings(false)}
+            onTemplateCreated={(ch) => {
+              if (window.innerWidth >= 768) return // computer: leave Server Settings open like before
+              setShowServerSettings(false)
+              if (ch) setSelectedChannel(ch)
+              setMobileSidebarOpen(false)
+            }}
+  
             onDeleteServer={handleDeleteServer}
             onLeaveServer={handleLeaveServer}
             onServerUpdated={(updates) => {
