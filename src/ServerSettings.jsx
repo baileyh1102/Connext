@@ -50,7 +50,7 @@ function isAdmin(member) {
   return PERMISSIONS.every((p) => !!member[p.key])
 }
 
-function ServerSettings({ server, currentUserId, onClose, onDeleteServer, onLeaveServer, onServerUpdated }) {
+function ServerSettings({ server, currentUserId, onClose, onDeleteServer, onLeaveServer, onServerUpdated, onTemplateCreated }) {
   const [activeTab, setActiveTab] = useState('general')
   const isCreator = server.created_by === currentUserId
 
