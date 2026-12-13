@@ -5,6 +5,7 @@ import Dashboard from './Dashboard'
 import ServerRail from './ServerRail'
 import ChannelSidebar from './ChannelSidebar'
 import ServerSettings from './ServerSettings'
+import ResourcesPage from './ResourcesPage'
 import ChatView from './ChatView'
 import ThreadPanel from './ThreadPanel'
 import PageNav from './PageNav'
@@ -1047,6 +1048,9 @@ function App() {
               onChanged={ministry.refresh}
             />
           )}
+          {currentPage === 'resources' && selectedServer && (
+            <ResourcesPage server={selectedServer} currentUserId={session.user.id} />
+          )}
           {currentPage === 'calendar' && (
             <CalendarPage selectedServer={selectedServer} isAdmin={canManageCalendar} />
           )}
@@ -1096,6 +1100,16 @@ function App() {
                   <>
                     <rect x="3" y="5" width="18" height="16" rx="2" />
                     <path d="M3 10h18M8 3v4M16 3v4" />
+                  </>
+                ),
+              },
+            {
+                id: 'resources',
+                label: 'Resources',
+                icon: (
+                  <>
+                    <path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z" />
+                    <path d="M8 3v18M12 8h4M12 12h4" />
                   </>
                 ),
               },

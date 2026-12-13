@@ -6,6 +6,7 @@ const PAGES = [
   { id: 'chat', label: 'Chat' },
   { id: 'home', label: 'Home' },
   { id: 'calendar', label: 'Calendar' },
+  { id: 'resources', label: 'Resources' },
   { id: 'ministry', label: 'Schedule' },
 ]
 
