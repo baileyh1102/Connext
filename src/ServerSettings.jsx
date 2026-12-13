@@ -21,6 +21,7 @@ const PERMISSIONS = [
   { key: 'can_manage_members', label: 'Manage Members', description: "Edit other members' permissions." },
   { key: 'can_kick_members', label: 'Kick Members', description: 'Remove other members from the server.' },
   { key: 'can_manage_calendar', label: 'Manage Calendar', description: 'Connect or update the server calendar link.' },
+  { key: 'can_manage_resources', label: 'Manage Resources', description: 'Add, edit, and delete documents on the Resources page.' },
   { key: 'can_edit_posts', label: 'Edit Posts', description: "Edit other members' Home Wall posts." },
   { key: 'can_delete_posts', label: 'Delete Posts', description: "Delete other members' Home Wall posts." },
 ]
