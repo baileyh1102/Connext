@@ -183,10 +183,11 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
     const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight
     const wasNearBottom = distanceFromBottom < NEAR_BOTTOM_THRESHOLD_PX
 
-    if (wasNearBottom) {
+    if (wasNearBottom || messages[messages.length - 1]?.user_id === currentUserId) {
       // scrollIntoView on the marker just after the last message ensures the
       // newest message scrolls fully into view rather than being clipped at the edge
-      bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+      container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' })
+      setTimeout(() => container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' }), 350)
     }
   }, [messages])
 
