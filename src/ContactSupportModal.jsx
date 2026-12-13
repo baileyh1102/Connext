@@ -48,7 +48,7 @@ function ContactSupportModal({ session, senderName, onClose }) {
         ) : (
           <form onSubmit={handleSubmit}>
             <p className="text-sm text-gray-500 mb-3">
-              Describe your issue or question — this goes straight to the app admins. Be sure to include a form of contact (e.g. email or phone number) so we can get back to you with any questions.
+              Describe your issue or question — this goes straight to the app admin. Be sure to include a form of contact (e.g. email or phone number) so we can get back to you with any questions.
             </p>
             <textarea
               autoFocus
