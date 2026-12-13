@@ -1180,7 +1180,6 @@ function App() {
             currentUserId={session.user.id}
             onClose={() => setShowServerSettings(false)}
             onTemplateCreated={(ch) => {
-              if (window.innerWidth >= 768) return // computer: leave Server Settings open like before
               setShowServerSettings(false)
               if (ch) setSelectedChannel(ch)
               setMobileSidebarOpen(false)
