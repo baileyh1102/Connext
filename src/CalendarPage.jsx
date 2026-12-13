@@ -117,7 +117,7 @@ function CalendarPage({ selectedServer, isAdmin }) {
   return (
     <div
       className="flex-1 overflow-y-auto bg-gray-100 p-6 flex flex-col"
-      style={{ backgroundImage: `url(${calendarBg})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+      style={window.innerWidth >= 768 ? { backgroundImage: `url(${calendarBg})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
     >
       <div className="max-w-2xl mx-auto w-full flex flex-col flex-1">
         <div className="flex justify-center items-center mb-4 relative">
