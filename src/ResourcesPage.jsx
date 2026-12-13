@@ -130,7 +130,7 @@ function ResourceEditor({ server, currentUserId, item, sections, onSaved, onCanc
           type="file"
           accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.txt"
           onChange={(e) => setFile(e.target.files[0] || null)}
-          className="block w-full text-sm"
+          className="block w-full text-sm text-gray-500 file:mr-3 file:px-4 file:py-2 file:rounded file:border-0 file:bg-blue-600 file:text-white file:text-sm file:font-medium file:cursor-pointer hover:file:bg-blue-700"
         />
         <p className="text-xs text-gray-400 mt-1">PDF, image, Word or text file, up to {MAX_FILE_MB} MB. Choosing a new file replaces the old one.</p>
       </div>
