@@ -90,6 +90,8 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
   const [showPollCreator, setShowPollCreator] = useState(false)
   const [showChecklistCreator, setShowChecklistCreator] = useState(false)
   const [showSchedulePicker, setShowSchedulePicker] = useState(false)
+  const [sending, setSending] = useState(false) // true while an attachment is uploading
+  const sendingRef = useRef(false) // instant lock so extra taps in the same moment are ignored
   const catchUp = useCatchUpCutoff(selectedChannelId) // { cutoff, capturedAt } saved by the sidebar when the channel was opened
   const [dismissedKey, setDismissedKey] = useState(null)
   const catchUpKey = catchUp?.cutoff ? `${selectedChannelId}|${catchUp.cutoff}` : null
@@ -268,7 +270,15 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
   const handleSendGif = async (gifUrl) => {
     setShowGifPicker(false)
     setShowActions(false)
-    await handleSendAttachment({ isGifUrl: true, url: gifUrl }, '')
+    if (sendingRef.current) return
+    sendingRef.current = true
+    setSending(true)
+    try {
+      await handleSendAttachment({ isGifUrl: true, url: gifUrl }, '')
+    } finally {
+      sendingRef.current = false
+      setSending(false)
+    }
   }
 
   const handleFileChange = (e) => {
@@ -283,8 +293,9 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
   // 1. Editing an existing message -> save the edit, exit edit mode
   // 2. A file is staged -> upload + send it (with any typed caption)
   // 3. Otherwise -> send a plain text message
-  const handleFormSubmit = async (e) => {
+    const handleFormSubmit = async (e) => {
     e.preventDefault()
+    if (sendingRef.current) return // already sending something, ignore extra taps/Enter
 
     if (editingMessage) {
       if (newMessage.trim()) {
@@ -296,9 +307,16 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
     }
 
     if (pendingFile) {
-      await handleSendAttachment(pendingFile, newMessage.trim())
-      setPendingFile(null)
-      setNewMessage('')
+      sendingRef.current = true
+      setSending(true)
+      try {
+        await handleSendAttachment(pendingFile, newMessage.trim())
+        setPendingFile(null)
+        setNewMessage('')
+      } finally {
+        sendingRef.current = false
+        setSending(false)
+      }
     } else {
       handleSendMessage(e)
     }
@@ -679,7 +697,7 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
         {/* ---- STAGED FILE PREVIEW (shown above the input row once a file is selected) ---- */}
         {pendingFile && (
           <div className="px-4 pt-3 flex items-center gap-2">
-            <div className="relative bg-gray-100 rounded-lg p-2 flex items-center gap-2 w-fit">
+            <div className={`relative bg-gray-100 rounded-lg p-2 flex items-center gap-2 w-fit ${sending ? 'opacity-60' : ''}`}>
               {pendingFile.type.startsWith('image/') ? (
                 <img src={previewUrl} alt={pendingFile.name} className="w-12 h-12 object-cover rounded" />
               ) : pendingFile.type.startsWith('video/') ? (
@@ -690,8 +708,14 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
                 </div>
               )}
               <span className="text-sm text-gray-600 max-w-[10rem] truncate">{pendingFile.name}</span>
+              {sending && (
+                <span className="flex items-center gap-1 text-xs text-blue-600">
+                  <span className="w-3.5 h-3.5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+                  Sending…
+                </span>
+              )}
               <button
-                onClick={() => setPendingFile(null)}
+                onClick={() => { if (!sending) setPendingFile(null) }}
                 className="text-gray-400 hover:text-red-500 text-sm ml-1"
                 title="Remove"
               >
@@ -854,6 +878,7 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
           <button
             type="submit"
             aria-label="Send"
+            disabled={sending}
             className={`md:hidden flex-shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white items-center justify-center ${
               newMessage.trim() || pendingFile ? 'flex' : 'hidden'
             }`}

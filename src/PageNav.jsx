@@ -4,7 +4,7 @@
 // which page is active. Ministry only appears when showMinistry is true.
 const PAGES = [
   { id: 'chat', label: 'Chat' },
-  { id: 'home', label: 'Community' },
+  { id: 'home', label: 'Home' },
   { id: 'calendar', label: 'Calendar' },
   { id: 'ministry', label: 'Schedule' },
 ]
