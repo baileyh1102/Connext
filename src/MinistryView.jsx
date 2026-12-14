@@ -349,8 +349,8 @@ function MinistryView({ ministry, isLeader, currentUserId, serverId, onBack, onD
           <h1 className="text-2xl md:text-3xl font-bold break-words">{ministry.name}</h1>
           <p className="mt-2 text-white/90 text-[15px] leading-relaxed max-w-xl">
             {isLeader
-              ? "Manage your team here: who's on it, the jobs people serve in, and the dates you serve."
-              : "See who's on this team, the jobs people serve in, and the dates you serve."}
+              ? "Manage your team here: who's on it, the roles people serve in, and the dates you serve."
+              : "See who's on this team, the roles people serve in, and the dates you serve."}
           </p>
         </div>
 
@@ -478,11 +478,11 @@ function MinistryView({ ministry, isLeader, currentUserId, serverId, onBack, onD
         {tab === 'positions' && (
           <div className="space-y-3">
             <Hint>
-              Positions are the jobs people do when serving, like Greeter or Drummer. They're copied onto every new event you create. Changing them here doesn't change events that already exist.
+              Positions are the roles people fill when serving, like Greeter or Drummer. They're copied onto every new event you create. Changing them here doesn't change events that already exist.
             </Hint>
 
             {positions.length === 0 && (
-              <Empty>No positions yet.{isLeader ? ' Add the jobs your team fills, like Greeter, Usher or Sound Booth.' : ''}</Empty>
+              <Empty>No positions yet.{isLeader ? ' Add the roles your team fills, like Greeter, Usher or Sound Booth.' : ''}</Empty>
             )}
             {positions.map((p) => (
               <PositionRow key={p.id} pos={p} isLeader={isLeader} onSave={savePosition} onDelete={deletePosition} />

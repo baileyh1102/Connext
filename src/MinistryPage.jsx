@@ -126,7 +126,7 @@ function MinistryPage({ currentUserId, serverId, canManage, isLeader, onChanged 
         <form onSubmit={create} className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 mb-6 space-y-3">
           <div>
             <h2 className="text-lg font-bold text-gray-900">Create a ministry</h2>
-            <p className="text-sm text-gray-500 mt-1">A ministry is a team that serves together, like Worship Team, Kids Check-in or Parking.</p>
+            <p className="text-sm text-gray-500 mt-1">A ministry is a team that serves together, like Worship, childrens ministry, or connextions.</p>
           </div>
           <div>
             <label className="block text-sm font-semibold text-gray-800 mb-1">What is it called?</label>
