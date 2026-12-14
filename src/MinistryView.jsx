@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, useMemo } from 'react'
 import { supabase } from './supabaseClient'
 import RosterBuilder from './RosterBuilder'
 import { MySchedule } from './MinistrySchedule'
+import pageBg from './assets/mascot_stock_image.png'
 
 const fmtDate = (d) =>
   new Date(d + 'T00:00:00').toLocaleDateString(undefined, {
@@ -19,6 +20,29 @@ const fmtRange = (s, e) => (s && e ? `${fmtTime(s)} – ${fmtTime(e)}` : s ? fmt
 
 const todayStr = () => new Date().toLocaleDateString('en-CA')
 
+const inputCls = 'w-full border border-gray-300 rounded-xl px-3 py-3 text-base min-w-0 bg-white'
+const primaryBtn = 'px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium disabled:opacity-50'
+const card = 'bg-white rounded-2xl border border-gray-200 shadow-sm'
+
+function Avatar({ profile, name }) {
+  if (profile?.avatar_url) {
+    return <img src={profile.avatar_url} alt="" className="w-11 h-11 rounded-full object-cover shrink-0" />
+  }
+  return (
+    <div className="w-11 h-11 rounded-full bg-blue-50 text-blue-700 font-semibold flex items-center justify-center shrink-0">
+      {(name || '?').trim().charAt(0).toUpperCase()}
+    </div>
+  )
+}
+
+function Hint({ children }) {
+  return <p className="text-sm text-gray-600 bg-white/80 border border-gray-200 rounded-xl p-3 mb-4">{children}</p>
+}
+
+function Empty({ children }) {
+  return <div className={`${card} p-5 text-sm text-gray-600 text-center`}>{children}</div>
+}
+
 function PositionRow({ pos, isLeader, onSave, onDelete }) {
   const [name, setName] = useState(pos.name)
   const [start, setStart] = useState(pos.start_time?.slice(0, 5) || '')
@@ -28,33 +52,42 @@ function PositionRow({ pos, isLeader, onSave, onDelete }) {
 
   if (!isLeader) {
     return (
-      <div className="flex items-center justify-between border border-gray-200 rounded-lg p-3">
-        <span className="font-medium">{pos.name}</span>
-        <span className="text-sm text-gray-500">{fmtRange(pos.start_time, pos.end_time)}</span>
+      <div className={`${card} flex items-center justify-between p-4 gap-3`}>
+        <span className="font-semibold text-gray-900">{pos.name}</span>
+        <span className="text-sm text-gray-500">{fmtRange(pos.start_time, pos.end_time) || 'Any time'}</span>
       </div>
     )
   }
   return (
-    <div className="border border-gray-200 rounded-lg p-3 space-y-2">
-      <input
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        onBlur={save}
-        className="w-full border border-gray-300 rounded-md px-3 py-2 text-base min-w-0"
-      />
-      <div className="flex items-center gap-2">
-        <input type="time" value={start} onChange={(e) => setStart(e.target.value)} onBlur={save}
-          className="flex-1 min-w-0 border border-gray-300 rounded-md px-2 py-2 text-base" />
-        <span className="text-gray-400">to</span>
-        <input type="time" value={end} onChange={(e) => setEnd(e.target.value)} onBlur={save}
-          className="flex-1 min-w-0 border border-gray-300 rounded-md px-2 py-2 text-base" />
-        <button onClick={() => onDelete(pos.id)} className="text-sm text-red-600 px-2">Delete</button>
+    <div className={`${card} p-4 space-y-3`}>
+      <div>
+        <label className="block text-xs font-semibold text-gray-600 mb-1">Position name</label>
+        <input value={name} onChange={(e) => setName(e.target.value)} onBlur={save} className={inputCls} />
+      </div>
+      <div className="flex items-end gap-2">
+        <div className="flex-1 min-w-0">
+          <label className="block text-xs font-semibold text-gray-600 mb-1">Starts</label>
+          <input type="time" value={start} onChange={(e) => setStart(e.target.value)} onBlur={save} className={inputCls} />
+        </div>
+        <div className="flex-1 min-w-0">
+          <label className="block text-xs font-semibold text-gray-600 mb-1">Ends</label>
+          <input type="time" value={end} onChange={(e) => setEnd(e.target.value)} onBlur={save} className={inputCls} />
+        </div>
+      </div>
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-gray-500">Changes save when you tap out of a box.</p>
+        <button onClick={() => onDelete(pos.id)} className="text-sm font-medium text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg">
+          Delete position
+        </button>
       </div>
     </div>
   )
 }
 
 function MinistryView({ ministry, isLeader, currentUserId, serverId, onBack, onDeleted }) {
+  const [tab, setTab] = useState('members')
+  const [error, setError] = useState('')
+
   const deleteMinistry = async () => {
     if (!window.confirm(`Delete "${ministry.name}"? This permanently removes its members, positions, events and rosters.`)) return
     const { data, error: err } = await supabase.from('ministries').delete().eq('id', ministry.id).select()
@@ -64,8 +97,6 @@ function MinistryView({ ministry, isLeader, currentUserId, serverId, onBack, onD
     }
     onDeleted?.()
   }
-  const [tab, setTab] = useState('members')
-  const [error, setError] = useState('')
 
   // ---------- members ----------
   const [members, setMembers] = useState([])
@@ -134,9 +165,10 @@ function MinistryView({ ministry, isLeader, currentUserId, serverId, onBack, onD
     fetchProfiles(ids)
   }
 
-  const visibleCandidates = candidates
-    .filter((id) => nameOf(id).toLowerCase().includes(search.trim().toLowerCase()))
-    .slice(0, 5)
+  const matchingCandidates = candidates.filter((id) =>
+    nameOf(id).toLowerCase().includes(search.trim().toLowerCase())
+  )
+  const visibleCandidates = matchingCandidates.slice(0, 5)
 
   const invite = async (uid) => {
     setError('')
@@ -204,7 +236,7 @@ function MinistryView({ ministry, isLeader, currentUserId, serverId, onBack, onD
     loadPositions()
   }
 
-  // ---------- pages ----------
+  // ---------- pages (events) ----------
   const [pages, setPages] = useState([])
   const [newDate, setNewDate] = useState('')
   const [newTitle, setNewTitle] = useState('')
@@ -256,205 +288,296 @@ function MinistryView({ ministry, isLeader, currentUserId, serverId, onBack, onD
   const renderPage = (p) => {
     const slots = [...(p.ministry_slots || [])].sort((a, b) => a.sort_order - b.sort_order)
     const open = openPage === p.id
+    const filled = slots.filter((s) => s.user_id).length
+    const pct = slots.length ? Math.round((filled / slots.length) * 100) : 0
     return (
-      <div key={p.id} className="border border-gray-200 rounded-lg">
-        <button onClick={() => setOpenPage(open ? null : p.id)} className="w-full text-left p-3 flex items-center justify-between">
-          <span>
-            <span className="font-medium">{fmtDate(p.service_date)}</span>
-            {p.title && <span className="text-gray-500"> · {p.title}</span>}
-          </span>
-          <span className="text-xs text-gray-400">
-            {slots.filter((s) => s.user_id).length}/{slots.length} filled
-          </span>
+      <div key={p.id} className={`${card} overflow-hidden`}>
+        <button onClick={() => setOpenPage(open ? null : p.id)} className="w-full text-left p-4 hover:bg-gray-50">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-semibold text-gray-900">{fmtDate(p.service_date)}</p>
+              {p.title && <p className="text-sm text-gray-500 break-words">{p.title}</p>}
+            </div>
+            <span className="text-sm font-medium text-blue-600 shrink-0">{open ? 'Close ▴' : 'Open ▾'}</span>
+          </div>
+          <div className="mt-3">
+            <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+              <div className="h-full rounded-full bg-blue-600" style={{ width: `${pct}%` }} />
+            </div>
+            <p className="text-xs text-gray-500 mt-1.5">
+              {slots.length === 0
+                ? 'No positions on this event yet'
+                : `${filled} of ${slots.length} spots filled${open ? '' : ' · tap to assign people'}`}
+            </p>
+          </div>
         </button>
         {open && (
-          <RosterBuilder
-            page={p}
-            slots={slots}
-            members={activeMembers}
-            nameOf={nameOf}
-            isLeader={isLeader}
-            onChanged={loadPages}
-            onDeletePage={() => deletePage(p.id)}
-          />
-        )}
-        {false && (
-          <div className="px-3 pb-3 space-y-1">
-            {slots.length === 0 && <p className="text-sm text-gray-400">No positions yet. Add some on the Positions tab.</p>}
-            {slots.map((s) => (
-              <div key={s.id} className="flex justify-between text-sm">
-                <span>{s.name}</span>
-                <span className="text-gray-500">
-                  {s.user_id ? nameOf(s.user_id) : 'Open'} {fmtRange(s.start_time, s.end_time) && `· ${fmtRange(s.start_time, s.end_time)}`}
-                </span>
-              </div>
-            ))}
-            <p className="text-xs text-gray-400 pt-1">Assigning people comes in the next step.</p>
-            {isLeader && (
-              <button onClick={() => deletePage(p.id)} className="text-sm text-red-600 pt-1">Delete event</button>
-            )}
+          <div className="border-t border-gray-200">
+            <RosterBuilder
+              page={p}
+              slots={slots}
+              members={activeMembers}
+              nameOf={nameOf}
+              isLeader={isLeader}
+              onChanged={loadPages}
+              onDeletePage={() => deletePage(p.id)}
+            />
           </div>
         )}
       </div>
     )
   }
 
+  const tabs = [
+    { id: 'members', label: 'Members', count: activeMembers.length },
+    { id: 'positions', label: 'Positions', count: positions.length },
+    { id: 'events', label: 'Events', count: upcoming.length },
+  ]
+
   return (
-    <div className="h-full overflow-y-auto p-4 max-w-2xl mx-auto w-full">
-      <button onClick={onBack} className="text-sm text-blue-600 mb-3">← All ministries</button>
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <h2 className="text-xl font-semibold min-w-0 truncate">{ministry.name}</h2>
-        {isLeader && (
-          <button onClick={deleteMinistry} className="text-sm text-red-600 shrink-0">
-            Delete ministry
-          </button>
-        )}
-      </div>
+    <div
+      className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden bg-gray-100"
+      style={window.innerWidth >= 768 ? { backgroundImage: `url(${pageBg})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
+    >
+      <div className="max-w-3xl mx-auto p-4 md:p-6 pb-10">
+        <button onClick={onBack} className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:underline mb-3">
+          <span aria-hidden>←</span> All ministries
+        </button>
 
-      <div className="flex gap-1 mb-4">
-        {['members', 'positions', 'events'].map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`px-3 py-1.5 rounded-md text-sm font-medium capitalize ${
-              tab === t ? 'bg-gray-800 text-white' : 'text-gray-500 hover:bg-gray-100'
-            }`}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-
-      {error && <p className="text-sm text-red-600 mb-3">{error}</p>}
-
-      <MySchedule currentUserId={currentUserId} serverId={serverId} ministryId={ministry.id} />
-
-      {tab === 'members' && (
-        <div>
-          <p className="text-xs text-gray-500 mb-2">
-            Rotation order: the person who served longest ago is at the top.
+        {/* Header */}
+        <div className="rounded-3xl bg-gradient-to-br from-indigo-700 to-blue-600 text-white p-5 md:p-7 shadow-md mb-5">
+          <h1 className="text-2xl md:text-3xl font-bold break-words">{ministry.name}</h1>
+          <p className="mt-2 text-white/90 text-[15px] leading-relaxed max-w-xl">
+            {isLeader
+              ? "Manage your team here: who's on it, the jobs people serve in, and the dates you serve."
+              : "See who's on this team, the jobs people serve in, and the dates you serve."}
           </p>
-          <div className="space-y-2 mb-4">
-            {activeMembers.map((m) => (
-              <div key={m.user_id} className="flex items-center justify-between border border-gray-200 rounded-lg p-3 gap-2">
-                <div className="min-w-0">
-                  <div className="font-medium truncate">
-                    {nameOf(m.user_id)}
-                    {m.is_leader && <span className="ml-2 text-xs text-gray-500">Leader</span>}
-                  </div>
-                  <div className="text-xs text-gray-500">
-                    {m.last ? `Last served ${fmtDate(m.last)}` : 'Never served'}
-                  </div>
-                </div>
-                {isLeader && m.user_id !== currentUserId && (
-                  <div className="flex gap-3 shrink-0 text-sm">
-                    <button onClick={() => toggleLeader(m)} className="text-blue-600">
-                      {m.is_leader ? 'Remove leader' : 'Make leader'}
-                    </button>
-                    <button onClick={() => removeMember(m)} className="text-red-600">Remove</button>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+        </div>
 
-          {invitedMembers.length > 0 && (
-            <div className="mb-4">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Invited</h3>
-              {invitedMembers.map((m) => (
-                <div key={m.user_id} className="flex items-center justify-between text-sm py-1">
-                  <span>{nameOf(m.user_id)} <span className="text-gray-400">(pending)</span></span>
-                  {isLeader && <button onClick={() => removeMember(m)} className="text-red-600">Cancel</button>}
+        <MySchedule currentUserId={currentUserId} serverId={serverId} ministryId={ministry.id} />
+
+        {/* Tabs */}
+        <div className="flex gap-1.5 bg-white border border-gray-200 rounded-2xl p-1.5 mb-4 shadow-sm">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={`flex-1 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                tab === t.id ? 'bg-blue-600 text-white shadow' : 'text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              {t.label}
+              <span className={`ml-1.5 text-xs font-medium ${tab === t.id ? 'text-white/80' : 'text-gray-400'}`}>{t.count}</span>
+            </button>
+          ))}
+        </div>
+
+        {error && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl p-3 mb-4">{error}</p>}
+
+        {/* ---------- MEMBERS ---------- */}
+        {tab === 'members' && (
+          <div>
+            <Hint>
+              These are the people on this team. The person who served longest ago is at the top, so it's easy to see whose turn is next.
+            </Hint>
+
+            {activeMembers.length === 0 && <Empty>No one is on this team yet.{isLeader ? ' Tap "Invite people" below to add the first person.' : ''}</Empty>}
+
+            <div className="space-y-3 mb-5">
+              {activeMembers.map((m) => (
+                <div key={m.user_id} className={`${card} p-4`}>
+                  <div className="flex items-center gap-3">
+                    <Avatar profile={profiles[m.user_id]} name={nameOf(m.user_id)} />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-gray-900 truncate">
+                        {nameOf(m.user_id)}
+                        {m.is_leader && (
+                          <span className="ml-2 align-middle text-[11px] font-semibold text-blue-700 bg-blue-50 rounded-full px-2 py-0.5">Leader</span>
+                        )}
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        {m.last ? `Last served ${fmtDate(m.last)}` : 'Has not served yet'}
+                      </p>
+                    </div>
+                  </div>
+                  {isLeader && m.user_id !== currentUserId && (
+                    <div className="flex gap-2 mt-3 pt-3 border-t border-gray-100">
+                      <button onClick={() => toggleLeader(m)} className="text-sm font-medium text-blue-600 hover:bg-blue-50 px-3 py-1.5 rounded-lg">
+                        {m.is_leader ? 'Remove as leader' : 'Make leader'}
+                      </button>
+                      <button onClick={() => removeMember(m)} className="text-sm font-medium text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg">
+                        Remove from team
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
-          )}
 
-          {isLeader && (
-            inviteOpen ? (
-              <div className="border border-gray-200 rounded-lg p-3 space-y-2">
-                <input
-                  autoFocus
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search people in this server"
-                  className="w-full border border-gray-300 rounded-md px-3 py-2 text-base"
-                />
-                {visibleCandidates.map((id) => (
-                  <div key={id} className="flex items-center justify-between">
-                    <span>{nameOf(id)}</span>
-                    <button onClick={() => invite(id)} className="px-3 py-1 rounded-md bg-gray-800 text-white text-sm">Invite</button>
+            {invitedMembers.length > 0 && (
+              <div className="mb-5">
+                <h3 className="text-sm font-bold text-gray-900 mb-2">Waiting for a reply</h3>
+                <div className="space-y-2">
+                  {invitedMembers.map((m) => (
+                    <div key={m.user_id} className={`${card} flex items-center justify-between p-3 gap-3`}>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <Avatar profile={profiles[m.user_id]} name={nameOf(m.user_id)} />
+                        <span className="truncate text-gray-900">{nameOf(m.user_id)}</span>
+                      </div>
+                      {isLeader && (
+                        <button onClick={() => removeMember(m)} className="text-sm font-medium text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg shrink-0">
+                          Cancel invite
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {isLeader &&
+              (inviteOpen ? (
+                <div className={`${card} p-4 space-y-3`}>
+                  <div>
+                    <h3 className="font-bold text-gray-900">Invite people to {ministry.name}</h3>
+                    <p className="text-sm text-gray-500 mt-1">Search for someone in this server, then tap Invite. They'll get a message and can accept it.</p>
                   </div>
-                ))}
-                {visibleCandidates.length === 0 && <p className="text-sm text-gray-400">No one found.</p>}
-                <button onClick={() => { setInviteOpen(false); setSearch('') }} className="text-sm text-gray-500">Done</button>
-              </div>
-            ) : (
-              <button onClick={openInvite} className="px-3 py-2 rounded-md border border-gray-300 text-sm font-medium">
-                + Invite people
-              </button>
-            )
-          )}
-        </div>
-      )}
-
-      {tab === 'positions' && (
-        <div className="space-y-2">
-          <p className="text-xs text-gray-500">
-            These are copied onto every new dated event. Changing them here doesn't change events already made.
-          </p>
-          {positions.map((p) => (
-            <PositionRow key={p.id} pos={p} isLeader={isLeader} onSave={savePosition} onDelete={deletePosition} />
-          ))}
-          {positions.length === 0 && <p className="text-sm text-gray-400">No positions yet.</p>}
-          {isLeader && (
-            <form onSubmit={addPosition} className="border border-dashed border-gray-300 rounded-lg p-3 space-y-2">
-              <input
-                value={newPos.name}
-                onChange={(e) => setNewPos({ ...newPos, name: e.target.value })}
-                placeholder="Position name (e.g. Greeter)"
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-base"
-              />
-              <div className="flex items-center gap-2">
-                <input type="time" value={newPos.start} onChange={(e) => setNewPos({ ...newPos, start: e.target.value })}
-                  className="flex-1 min-w-0 border border-gray-300 rounded-md px-2 py-2 text-base" />
-                <span className="text-gray-400">to</span>
-                <input type="time" value={newPos.end} onChange={(e) => setNewPos({ ...newPos, end: e.target.value })}
-                  className="flex-1 min-w-0 border border-gray-300 rounded-md px-2 py-2 text-base" />
-              </div>
-              <button type="submit" className="px-3 py-1.5 rounded-md bg-gray-800 text-white text-sm">Add position</button>
-            </form>
-          )}
-        </div>
-      )}
-
-      {tab === 'events' && (
-        <div className="space-y-4">
-          {isLeader && (
-            <form onSubmit={createPage} className="border border-dashed border-gray-300 rounded-lg p-3 space-y-2">
-              <input type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-base" />
-              <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)}
-                placeholder="Label (optional, e.g. 9am Service)"
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-base" />
-              <button type="submit" className="px-3 py-1.5 rounded-md bg-gray-800 text-white text-sm">
-                New event{positions.length ? ` (with ${positions.length} positions)` : ''}
-              </button>
-            </form>
-          )}
-          <div className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Upcoming</h3>
-            {upcoming.length === 0 && <p className="text-sm text-gray-400">No upcoming events.</p>}
-            {upcoming.map(renderPage)}
+                  <input
+                    autoFocus
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search by name"
+                    className={inputCls}
+                  />
+                  <div className="space-y-2">
+                    {visibleCandidates.map((id) => (
+                      <div key={id} className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <Avatar profile={profiles[id]} name={nameOf(id)} />
+                          <span className="truncate text-gray-900">{nameOf(id)}</span>
+                        </div>
+                        <button onClick={() => invite(id)} className={primaryBtn}>Invite</button>
+                      </div>
+                    ))}
+                  </div>
+                  {visibleCandidates.length === 0 && <p className="text-sm text-gray-500">No one found. Try a different name.</p>}
+                  {matchingCandidates.length > 5 && (
+                    <p className="text-xs text-gray-500">Showing the first 5. Type a name to narrow it down.</p>
+                  )}
+                  <button onClick={() => { setInviteOpen(false); setSearch('') }} className="text-sm font-medium text-gray-600 hover:underline">
+                    Done inviting
+                  </button>
+                </div>
+              ) : (
+                <button onClick={openInvite} className={primaryBtn}>+ Invite people</button>
+              ))}
           </div>
-          {past.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Past</h3>
-              {past.map(renderPage)}
+        )}
+
+        {/* ---------- POSITIONS ---------- */}
+        {tab === 'positions' && (
+          <div className="space-y-3">
+            <Hint>
+              Positions are the jobs people do when serving, like Greeter or Drummer. They're copied onto every new event you create. Changing them here doesn't change events that already exist.
+            </Hint>
+
+            {positions.length === 0 && (
+              <Empty>No positions yet.{isLeader ? ' Add the jobs your team fills, like Greeter, Usher or Sound Booth.' : ''}</Empty>
+            )}
+            {positions.map((p) => (
+              <PositionRow key={p.id} pos={p} isLeader={isLeader} onSave={savePosition} onDelete={deletePosition} />
+            ))}
+
+            {isLeader && (
+              <form onSubmit={addPosition} className="bg-white/90 border-2 border-dashed border-gray-300 rounded-2xl p-4 space-y-3">
+                <h3 className="font-bold text-gray-900">Add a position</h3>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1">Position name</label>
+                  <input
+                    value={newPos.name}
+                    onChange={(e) => setNewPos({ ...newPos, name: e.target.value })}
+                    placeholder="e.g. Greeter"
+                    className={inputCls}
+                  />
+                </div>
+                <div className="flex items-end gap-2">
+                  <div className="flex-1 min-w-0">
+                    <label className="block text-xs font-semibold text-gray-600 mb-1">Starts (optional)</label>
+                    <input type="time" value={newPos.start} onChange={(e) => setNewPos({ ...newPos, start: e.target.value })} className={inputCls} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <label className="block text-xs font-semibold text-gray-600 mb-1">Ends (optional)</label>
+                    <input type="time" value={newPos.end} onChange={(e) => setNewPos({ ...newPos, end: e.target.value })} className={inputCls} />
+                  </div>
+                </div>
+                <button type="submit" className={primaryBtn}>Add position</button>
+              </form>
+            )}
+          </div>
+        )}
+
+        {/* ---------- EVENTS ---------- */}
+        {tab === 'events' && (
+          <div className="space-y-5">
+            <Hint>
+              An event is a date your team serves. Create one, then open it to assign people to each position.
+            </Hint>
+
+            {isLeader && (
+              <form onSubmit={createPage} className="bg-white/90 border-2 border-dashed border-gray-300 rounded-2xl p-4 space-y-3">
+                <h3 className="font-bold text-gray-900">Add a serving date</h3>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1">Date</label>
+                  <input type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} className={inputCls} />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1">Label (optional)</label>
+                  <input
+                    value={newTitle}
+                    onChange={(e) => setNewTitle(e.target.value)}
+                    placeholder="e.g. 9am Service"
+                    className={inputCls}
+                  />
+                </div>
+                <button type="submit" disabled={!newDate} className={primaryBtn}>
+                  Create event{positions.length ? ` (with ${positions.length} position${positions.length === 1 ? '' : 's'})` : ''}
+                </button>
+                {positions.length === 0 && (
+                  <p className="text-xs text-gray-500">Tip: add positions first, so each new event comes with its spots ready to fill.</p>
+                )}
+              </form>
+            )}
+
+            <div className="space-y-3">
+              <h3 className="text-sm font-bold text-gray-900">Upcoming</h3>
+              {upcoming.length === 0 && (
+                <Empty>No upcoming events.{isLeader ? ' Create one above, then assign people to each position.' : ''}</Empty>
+              )}
+              {upcoming.map(renderPage)}
             </div>
-          )}
-        </div>
-      )}
+
+            {past.length > 0 && (
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold text-gray-900">Past events</h3>
+                {past.map(renderPage)}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Leader tools */}
+        {isLeader && (
+          <div className="mt-10 bg-white/90 border border-red-200 rounded-2xl p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">Leader tools</p>
+            <p className="text-sm text-gray-600 mb-3">
+              Deleting this ministry permanently removes its members, positions, events and rosters. This can't be undone.
+            </p>
+            <button onClick={deleteMinistry} className="text-sm font-medium text-red-600 border border-red-300 hover:bg-red-50 px-4 py-2 rounded-xl">
+              Delete this ministry
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   )
 }
