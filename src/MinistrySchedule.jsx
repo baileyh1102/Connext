@@ -69,13 +69,14 @@ export function MySchedule({ currentUserId, serverId, ministryId }) {
 
   return (
     <div className="mb-6">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Needs your response</h3>
+      <h3 className="text-lg font-bold text-gray-900 mb-1">Needs your response</h3>
+      <p className="text-sm text-gray-600 mb-3">You've been scheduled to serve. Please confirm, or let your leader know you can't make it.</p>
       {error && <p className="text-sm text-red-600 mb-2">{error}</p>}
       <div className="space-y-2">
         {items.map((s) => {
           const st = STATUS[s.status] || STATUS.pending
           return (
-            <div key={s.id} className="border border-gray-200 rounded-lg p-3">
+            <div key={s.id} className="bg-white border border-gray-200 rounded-2xl shadow-sm p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="font-medium">{s.name}</div>
@@ -92,12 +93,12 @@ export function MySchedule({ currentUserId, serverId, ministryId }) {
               </div>
               <div className="flex gap-2 mt-2">
                 {s.status !== 'confirmed' && (
-                  <button onClick={() => respond(s.id, 'confirmed')} className="px-3 py-1.5 rounded-md bg-gray-800 text-white text-sm">
+                  <button onClick={() => respond(s.id, 'confirmed')} className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium">
                     Confirm
                   </button>
                 )}
                 {s.status !== 'declined' && (
-                  <button onClick={() => respond(s.id, 'declined')} className="px-3 py-1.5 rounded-md border border-gray-300 text-sm">
+                  <button onClick={() => respond(s.id, 'declined')} className="px-4 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-sm font-medium">
                     Can't make it
                   </button>
                 )}
@@ -150,7 +151,7 @@ export function MasterRoster({ serverId }) {
           const slots = [...p.ministry_slots].sort((a, b) => a.sort_order - b.sort_order)
           const open = slots.filter((s) => !s.user_id || s.status === 'declined').length
           return (
-            <div key={p.id} className="border border-gray-200 rounded-lg p-3">
+            <div key={p.id} className="bg-white border border-gray-200 rounded-2xl shadow-sm p-4">
               <div className="flex items-center justify-between mb-1">
                 <div className="font-semibold">
                   {p.ministries.name}
