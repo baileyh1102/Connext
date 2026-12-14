@@ -83,6 +83,7 @@ export default async function handler(req, res) {
           payload,
         )
       } catch (e) {
+        console.error('push failed', s.endpoint.slice(0, 40), e && e.statusCode, e && e.body)
         if (e && (e.statusCode === 404 || e.statusCode === 410)) {
           await supabase.from('push_subscriptions').delete().eq('endpoint', s.endpoint)
         }
