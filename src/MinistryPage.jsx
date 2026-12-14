@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { supabase } from './supabaseClient'
 import MinistryView from './MinistryView'
+import pageBg from './assets/mascot_stock_image.png'
 import { MySchedule, MasterRoster } from './MinistrySchedule'
 
 function MinistryPage({ currentUserId, serverId, canManage, isLeader, onChanged }) {
@@ -87,7 +88,10 @@ function MinistryPage({ currentUserId, serverId, canManage, isLeader, onChanged 
   }
 
   return (
-    <div className="h-full overflow-y-auto p-4 max-w-2xl mx-auto w-full">
+    <div
+      className="h-full overflow-y-auto p-4 w-full bg-gray-100 [&>*]:max-w-2xl [&>*]:mx-auto [&>*]:w-full"
+      style={window.innerWidth >= 768 ? { backgroundImage: `url(${pageBg})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
+    >
       <h2 className="text-xl font-semibold mb-4">Schedule</h2>
 
       {loading && <p className="text-sm text-gray-400">Loading…</p>}
