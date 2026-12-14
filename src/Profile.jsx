@@ -170,7 +170,9 @@ function Profile({ session, onClose }) {
           <label className="block text-sm font-medium mb-1">Bio</label>
           <textarea
             value={bio}
-            onChange={(e) => setBio(e.target.value)}
+            onChange={(e) => { setBio(e.target.value); e.target.style.height = 'auto'; e.target.style.height = `${e.target.scrollHeight}px` }}
+            ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px` } }}
+            style={{ resize: 'none', overflow: 'hidden' }}
             className="w-full p-2 mb-4 border rounded"
             rows="3"
             placeholder="Tell people about yourself"
