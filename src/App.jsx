@@ -32,9 +32,8 @@ function App() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
-  const [isLogin, setIsLogin] = useState(false)
+  const [isLogin, setIsLogin] = useState(true)
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [birthDate, setBirthDate] = useState('')
   const [showPassword, setShowPassword] = useState(false)
 
   // ---- SERVER / CHANNEL STATE ----
@@ -451,7 +450,7 @@ function App() {
       const { error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { birth_date: birthDate } },
+        options: { data: {} },
       })
       if (error) setMessage(`Error: ${error.message}`)
       else setMessage('Success! Check your email to confirm your account.')
