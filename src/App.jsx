@@ -483,6 +483,56 @@ function App() {
   }
 
   // Opens (or creates) a DM conversation with another user, then switches to it
+  // ---- Opening a chat from a tapped push notification ----
+  const [pendingNav, setPendingNav] = useState(() => {
+    try {
+      const p = new URLSearchParams(window.location.search)
+      if (p.get('c') && p.get('s')) return { serverId: p.get('s'), channelId: p.get('c') }
+      if (p.get('dm')) return { dmId: p.get('dm') }
+    } catch (e) {}
+    return null
+  })
+
+  // When the app is already open, the service worker sends the link to it
+  useEffect(() => {
+    const onMessage = (event) => {
+      if (event.data?.type !== 'open-url') return
+      try {
+        const p = new URL(event.data.url, window.location.origin).searchParams
+        if (p.get('c') && p.get('s')) setPendingNav({ serverId: p.get('s'), channelId: p.get('c') })
+        else if (p.get('dm')) setPendingNav({ dmId: p.get('dm') })
+      } catch (e) {}
+    }
+    navigator.serviceWorker?.addEventListener('message', onMessage)
+    return () => navigator.serviceWorker?.removeEventListener('message', onMessage)
+  }, [])
+
+  // Once logged in and the server list has loaded, jump to the right chat
+  useEffect(() => {
+    if (!pendingNav || !session || servers.length === 0) return
+    const nav = pendingNav
+    setPendingNav(null)
+    try { window.history.replaceState({}, '', '/') } catch (e) {}
+    ;(async () => {
+      if (nav.channelId) {
+        const { data: ch } = await supabase.from('channels').select('*').eq('id', nav.channelId).maybeSingle()
+        const srv = servers.find((s) => String(s.id) === String(nav.serverId))
+        if (!ch || !srv) return
+        try { localStorage.setItem(`connext:lastChannel:${srv.id}`, String(ch.id)) } catch (e) {}
+        setSelectedServer(srv)
+        setSelectedChannel(ch)
+        setCurrentPage('chat')
+      } else if (nav.dmId) {
+        const { data: convo } = await supabase.from('dm_conversations').select('*').eq('id', nav.dmId).maybeSingle()
+        if (!convo) return
+        setSelectedConversation(convo.is_group ? { ...convo, displayName: convo.name || 'Group chat' } : convo)
+        setCurrentPage('dm')
+      }
+      setMobileSidebarOpen(false)
+      setMobileServersOpen(false)
+    })()
+  }, [pendingNav, session, servers])
+
   const handleStartDM = async (otherUserId) => {
     // Store the pair in a consistent order so the unique constraint (user_a, user_b)
     // treats "me+them" and "them+me" as the same conversation
