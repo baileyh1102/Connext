@@ -75,13 +75,13 @@ export function applyTheme(theme) {
   root.classList.add('server-themed')
 
   // primary replaces the blues (buttons, links), kept dark enough for white text
-  buildScale(theme.accent, 600, 0.3, 0.47, 0.45).forEach(([step, hex]) => set(`--color-blue-${step}`, hex))
+  buildScale(theme.primary, 600, 0.3, 0.47, 0.45).forEach(([step, hex]) => set(`--color-blue-${step}`, hex))
 
   // accent replaces the indigos (bottom bar, server rail)
-  buildScale(theme.primary, 700, 0.15, 0.42, 0.3).forEach(([step, hex]) => set(`--color-indigo-${step}`, hex))
+  buildScale(theme.accent, 700, 0.15, 0.42, 0.3).forEach(([step, hex]) => set(`--color-indigo-${step}`, hex))
 
   // grays pick up a faint tint of the accent hue
-  const [ah, as] = hexToHsl(theme.primary)
+  const [ah, as] = hexToHsl(theme.accent)
   const tintDark = Math.max(0.06, Math.min(0.16, as * 0.25))
   const tintLight = Math.max(0.12, Math.min(0.32, as * 0.6))
   STEPS.forEach((step, i) => set(`--color-gray-${step}`, hslToHex(ah, GRAY_L[i] > 0.8 ? tintLight : tintDark, GRAY_L[i])))
