@@ -235,16 +235,17 @@ function DMSidebar({ currentUserId, selectedConversation, onSelectConversation, 
         .from('profiles')
         .select('user_id, display_name, avatar_url')
         .ilike('display_name', `%${searchText}%`)
+        .in('user_id', mutualIds)
         .neq('user_id', currentUserId)
         .limit(10)
       setSearchResults(data || [])
     }
     search()
-  }, [searchText, newMode, currentUserId])
+  }, [searchText, newMode, currentUserId, mutualIds])
 
   // ---- New group: only people who share a server with you ----
   useEffect(() => {
-    if (newMode !== 'group') return
+    if (newMode !== 'group' && newMode !== 'dm') return
     const loadMutual = async () => {
       const { data: mine } = await supabase.from('server_members').select('server_id').eq('user_id', currentUserId)
       const serverIds = (mine || []).map((m) => m.server_id)
