@@ -1301,21 +1301,6 @@ function App() {
           </div>
         )}
 
-         {!isLogin && (
-          <div className="mb-4">
-            <label className="block text-xs text-gray-500 mb-1">Birthday</label>
-            <input
-              type="date"
-              value={birthDate}
-              onChange={(e) => setBirthDate(e.target.value)}
-              max={new Date().toISOString().slice(0, 10)}
-              style={{ minWidth: 0, maxWidth: '100%', WebkitAppearance: 'none', appearance: 'none', boxSizing: 'border-box' }}
-              className="w-full p-2 border rounded"
-              required
-            />
-          </div>
-        )}
-
         <button type="submit" className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-600/90">
           {isLogin ? 'Log In' : 'Sign Up'}
         </button>
