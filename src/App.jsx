@@ -7,6 +7,7 @@ import ChannelSidebar from './ChannelSidebar'
 import ServerSettings from './ServerSettings'
 import { applyTheme, clearTheme } from './theme'
 import ResourcesPage from './ResourcesPage'
+import VersionHistory from './VersionHistory'
 import ChatView from './ChatView'
 import ThreadPanel from './ThreadPanel'
 import PageNav from './PageNav'
@@ -151,6 +152,7 @@ function App() {
   // ---- PROFILE / DASHBOARD STATE ----
   const [showProfile, setShowProfile] = useState(false)
   const [showContactSupport, setShowContactSupport] = useState(false)
+  const [showVersionHistory, setShowVersionHistory] = useState(false)
   const [showDashboard, setShowDashboard] = useState(false)
   const [profile, setProfile] = useState(null)
   const [profilesMap, setProfilesMap] = useState({})
@@ -1010,6 +1012,7 @@ function App() {
                 onClose={() => setShowDashboard(false)}
                 onlineUserIds={onlineUserIds}
                 onContactSupport={() => { setShowDashboard(false); setShowContactSupport(true) }}
+                onVersionHistory={() => { setShowDashboard(false); setShowVersionHistory(true) }}
               />
             )}
           </div>
@@ -1196,6 +1199,7 @@ function App() {
         )}
 
         {showProfile && <Profile session={session} onClose={() => setShowProfile(false)} />}
+        {showVersionHistory && <VersionHistory currentUserId={session.user.id} onClose={() => setShowVersionHistory(false)} />}
           
         {showContactSupport && (
           <ContactSupportModal
