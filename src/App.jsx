@@ -498,7 +498,7 @@ function App() {
     if (!existing) {
       const { data: created, error: createError } = await supabase
         .from('dm_conversations')
-        .insert({ user_a: userA, user_b: userB })
+        .insert({ user_a: userA, user_b: userB, created_by: session.user.id })
         .select()
         .single()
       if (!created) { console.error('start DM failed', createError); alert("Couldn't start this chat: " + (createError?.message || 'unknown error')); return }
