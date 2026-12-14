@@ -50,7 +50,7 @@ function VoiceMessage({ url, name }) {
   }
 
   return (
-    <div className="flex items-center gap-3 bg-white rounded-2xl shadow-sm px-3 py-2 w-64 max-w-full mt-1">
+    <div className="flex items-center gap-3 bg-gray-100 rounded-2xl px-3 py-2 w-64 max-w-full mt-1">
       <audio
         ref={audioRef}
         src={url}

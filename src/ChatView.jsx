@@ -14,7 +14,7 @@ import ScheduleMessagePicker from './ScheduleMessagePicker'
 import MentionAutocomplete from './MentionAutocomplete'
 import { detectMentionQuery, insertMention, mentionify } from './mentions'
 import ReactorList from './ReactorList'
-import chatBg from './assets/chat-bg.png'
+const chatBg = '' // background picture turned off (the chat is plain white now)
 import { useCatchUpCutoff } from './catchUp'
 import VoiceRecorder from './VoiceRecorder'
 import VoiceMessage from './VoiceMessage'
@@ -394,7 +394,7 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
 
   return (
     <div
-      className="flex flex-col flex-1 min-h-0 min-w-0 w-full overflow-x-hidden"
+      className="flex flex-col flex-1 min-h-0 min-w-0 w-full overflow-x-hidden bg-white"
       style={{
         backgroundImage: `url(${chatBg})`,
         backgroundSize: 'cover',
@@ -472,7 +472,7 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
                   <div className="flex flex-col items-start mt-1">
                     <div className="relative inline-block group">
                       {msg.content && (
-                        <div className={`bg-white p-2 rounded shadow-sm ${isBeingEdited ? 'ring-2 ring-blue-400' : ''}`}>
+                        <div className={`bg-gray-100 p-2 rounded ${isBeingEdited ? 'ring-2 ring-blue-400' : ''}`}>
                           <span className="whitespace-pre-wrap">
                             {mentionify(msg.content, serverMembers).map((part, i) =>
                               typeof part === 'string' ? <span key={i}>{linkify(part)}</span> : part
@@ -741,7 +741,7 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
         )}
 
         <form onSubmit={handleFormSubmit} className="pl-2 pr-2 md:pl-3 md:pr-6 pb-3 md:pb-4 pt-1">
-        <div className="flex gap-2 items-end rounded-2xl bg-[#cde0f5] px-3 py-1.5">
+        <div className="flex gap-2 items-end rounded-2xl bg-gray-200 px-3 py-1.5">
           <input
             ref={fileInputRef}
             type="file"
@@ -758,7 +758,7 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
           <button
             type="button"
             onClick={() => setShowActions(!showActions)}
-            className="w-8 h-8 flex items-center justify-center rounded-full bg-[#b5cfec] text-gray-600 hover:bg-[#a6c4e6] hover:text-gray-800 transition-colors flex-shrink-0"
+            className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-300 text-gray-600 hover:bg-gray-400/70 hover:text-gray-800 transition-colors flex-shrink-0"
             title={showActions ? 'Close' : 'More options'}
           >
             <svg
