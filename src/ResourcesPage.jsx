@@ -407,7 +407,7 @@ function ResourcesPage({ server, currentUserId }) {
             <div className="rounded-3xl bg-gradient-to-br from-indigo-700 to-blue-600 text-white p-5 md:p-7 shadow-md mb-5">
               <h1 className="text-2xl md:text-3xl font-bold">Resources</h1>
               <p className="mt-2 text-white/90 text-[15px] leading-relaxed max-w-xl">
-                Everything your team needs, all in one place: guides, forms, schedules and helpful info.
+                Everything your team needs, all in one place: documents, forms and helpful info.
                 Pick a card below to read it or open the file.
               </p>
               {canManage && (
@@ -472,7 +472,7 @@ function ResourcesPage({ server, currentUserId }) {
                 {canManage ? (
                   <>
                     <p className="text-sm text-gray-600 mt-2 max-w-sm mx-auto">
-                      This is where your team will find rules, forms, guides and schedules. Add the first one to get started.
+                      This is where your team will find documents. Add the first one to get started.
                     </p>
                     <button
                       onClick={() => setEditing('new')}
@@ -483,7 +483,7 @@ function ResourcesPage({ server, currentUserId }) {
                   </>
                 ) : (
                   <p className="text-sm text-gray-600 mt-2 max-w-sm mx-auto">
-                    Your leaders haven't added anything yet. When they do, rules, forms and guides will show up right here. Check back soon!
+                    Your leaders haven't added anything yet. When they do, documents will show up right here. Check back soon!
                   </p>
                 )}
               </div>
