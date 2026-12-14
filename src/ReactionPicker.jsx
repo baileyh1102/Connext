@@ -47,7 +47,7 @@ function ReactionPicker({ onSelect }) {
       {showPicker && (
         <div
           ref={pickerRef}
-          className="absolute bottom-6 left-0 bg-white border rounded-lg shadow-lg p-2 flex gap-1 z-10"
+          className="absolute bottom-6 left-0 bg-white border rounded-lg shadow-lg p-2 grid grid-cols-5 gap-1 z-10 max-h-64 overflow-y-auto"
         >
           {COMMON_EMOJI.map((emoji) => (
             <button
