@@ -89,7 +89,7 @@ function MinistryPage({ currentUserId, serverId, canManage, isLeader, onChanged 
 
   return (
     <div
-      className="h-full overflow-y-auto p-4 w-full bg-gray-100 [&>*]:max-w-2xl [&>*]:mx-auto [&>*]:w-full"
+      className="flex-1 min-h-0 overflow-y-auto p-4 w-full bg-gray-100 [&>*]:max-w-2xl [&>*]:mx-auto [&>*]:w-full"
       style={window.innerWidth >= 768 ? { backgroundImage: `url(${pageBg})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
     >
       <h2 className="text-xl font-semibold mb-4">Schedule</h2>
