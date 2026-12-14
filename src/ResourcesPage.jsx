@@ -264,7 +264,6 @@ function ResourcesPage({ server, currentUserId }) {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h1 className="text-xl font-bold">Resources</h1>
-                <p className="text-sm text-gray-500">Rules, group info, and important documents.</p>
               </div>
               {canManage && (
                 <button onClick={() => setEditing('new')} className="bg-blue-600 text-white text-sm px-3 py-2 rounded hover:bg-blue-700 shrink-0">
