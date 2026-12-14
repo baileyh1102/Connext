@@ -17,6 +17,7 @@ import ReactorList from './ReactorList'
 const chatBg = '' // background picture turned off (the chat is plain white now)
 import { useCatchUpCutoff } from './catchUp'
 import VoiceRecorder from './VoiceRecorder'
+import { useTyping, TypingIndicator } from './useTyping'
 import VoiceMessage from './VoiceMessage'
 
 // Renders a message's attachment according to its type — an image, a video/audio
@@ -270,6 +271,13 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
 
   // A GIF is sent as an attachment, same as any image — Giphy's URL is just
   // used directly rather than uploading a file to our own storage
+  const { names: typingNames, notifyTyping, stopTyping } = useTyping(selectedChannelId ? `ch-${selectedChannelId}` : null, currentUserId, profilesMap?.[currentUserId]?.display_name || 'Someone')
+
+  useEffect(() => {
+    if (newMessage && newMessage.trim()) notifyTyping()
+    else stopTyping()
+  }, [newMessage])
+
   const handleSendVoice = async (file) => {
     if (sendingRef.current) return
     sendingRef.current = true
@@ -740,6 +748,7 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
           </div>
         )}
 
+        <TypingIndicator names={typingNames} />
         <form onSubmit={handleFormSubmit} className="pl-2 pr-2 md:pl-3 md:pr-6 pb-3 md:pb-4 pt-1">
         <div className="flex gap-2 items-end rounded-2xl bg-gray-200 px-3 py-1.5">
           <input

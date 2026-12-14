@@ -16,6 +16,7 @@ import ScheduleMessagePicker from './ScheduleMessagePicker'
 import chatBg from './assets/chat-bg.png'
 import VoiceRecorder from './VoiceRecorder'
 import VoiceMessage from './VoiceMessage'
+import { useTyping, TypingIndicator } from './useTyping'
 
 function Attachment({ url, type, name, onExpand }) {
   if (type === 'image' || type === 'gif') {
@@ -286,6 +287,13 @@ function DMChatView({ conversation, currentUserId, currentUserEmail, otherProfil
     setNewMessage('')
     touchConversation()
   }
+
+  const { names: typingNames, notifyTyping, stopTyping } = useTyping(conversation?.id ? `dm-${conversation.id}` : null, currentUserId, myProfile?.display_name || 'Someone')
+
+  useEffect(() => {
+    if (newMessage && newMessage.trim()) notifyTyping()
+    else stopTyping()
+  }, [newMessage])
 
   const [sendingVoice, setSendingVoice] = useState(false)
   const handleSendVoice = async (file) => {
@@ -659,6 +667,7 @@ function DMChatView({ conversation, currentUserId, currentUserEmail, otherProfil
           </div>
         )}
 
+        <TypingIndicator names={typingNames} />
         <form onSubmit={handleSend} className="p-4 flex gap-2 items-end">
           <input
             ref={fileInputRef}
