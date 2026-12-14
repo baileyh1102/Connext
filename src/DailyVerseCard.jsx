@@ -26,13 +26,13 @@ export default function DailyVerseCard() {
   if (failed || !verse) return null
 
   return (
-    <div className="pointer-events-auto bg-blue-50 border border-blue-100 rounded-2xl p-5 text-center">
-      <p className="text-xs font-semibold uppercase tracking-wide text-blue-700 mb-2">Verse of the Day</p>
-      <p className="font-heading text-lg text-gray-800 leading-snug">“{verse.verse_text}”</p>
-      <p className="text-sm font-semibold text-blue-800 mt-2">
+    <div className="pointer-events-auto bg-gradient-to-br from-indigo-700 to-blue-600 text-white rounded-3xl shadow-md p-5 md:p-6 text-center">
+      <p className="text-xs font-semibold uppercase tracking-wide text-white/80 mb-2">Verse of the Day</p>
+      <p className="font-heading text-lg md:text-xl text-white leading-snug">“{verse.verse_text}”</p>
+      <p className="text-sm font-semibold text-white/90 mt-3">
         {verse.reference}
       </p>
-      <p className="text-[10px] text-gray-400 mt-2">
+      <p className="text-[10px] text-white/60 mt-3">
         Powered by{' '}
         <a href="https://www.ourmanna.com/" target="_blank" rel="noreferrer" className="underline">
           OurManna.com
