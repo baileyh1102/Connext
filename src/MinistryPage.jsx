@@ -4,6 +4,16 @@ import MinistryView from './MinistryView'
 import pageBg from './assets/mascot_stock_image.png'
 import { MySchedule, MasterRoster } from './MinistrySchedule'
 
+function TeamIcon({ className = 'w-6 h-6' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" />
+      <circle cx="9.5" cy="7" r="4" />
+      <path d="M21 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  )
+}
+
 function MinistryPage({ currentUserId, serverId, canManage, isLeader, onChanged }) {
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
@@ -87,35 +97,98 @@ function MinistryPage({ currentUserId, serverId, canManage, isLeader, onChanged 
     }
   }
 
+  const showInvites = isLeader && invites.length > 0
+  const noTeamYet = !loading && mine.length === 0 && !showInvites && !isLeader
+
   return (
     <div
-      className="flex-1 min-h-0 overflow-y-auto p-4 w-full bg-gray-100 [&>*]:max-w-2xl [&>*]:mx-auto [&>*]:w-full"
+      className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 pb-10 w-full bg-gray-100 [&>*]:max-w-3xl [&>*]:mx-auto [&>*]:w-full"
       style={window.innerWidth >= 768 ? { backgroundImage: `url(${pageBg})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
     >
-      <h2 className="text-xl font-semibold mb-4">Schedule</h2>
+      {/* Warm welcome */}
+      <div className="rounded-3xl bg-gradient-to-br from-indigo-700 to-blue-600 text-white p-5 md:p-7 shadow-md mb-5">
+        <h1 className="text-2xl md:text-3xl font-bold">Schedule</h1>
+        <p className="mt-2 text-white/90 text-[15px] leading-relaxed max-w-xl">
+          See when you're serving and who's on your team. Leaders can set up ministries and manage their schedules here.
+        </p>
+        {canManage && !creating && (
+          <button
+            onClick={() => setCreating(true)}
+            className="mt-4 inline-flex items-center gap-2 bg-white text-gray-900 font-semibold text-sm px-4 py-2.5 rounded-xl hover:bg-gray-100"
+          >
+            <span className="text-lg leading-none" aria-hidden>+</span> New ministry
+          </button>
+        )}
+      </div>
 
-      {loading && <p className="text-sm text-gray-400">Loading…</p>}
-
-      {mine.length > 0 && (
-        <>
-          <MySchedule currentUserId={currentUserId} serverId={serverId} />
-          <MasterRoster serverId={serverId} />
-        </>
+      {/* Create a ministry */}
+      {canManage && creating && (
+        <form onSubmit={create} className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 mb-6 space-y-3">
+          <div>
+            <h2 className="text-lg font-bold text-gray-900">Create a ministry</h2>
+            <p className="text-sm text-gray-500 mt-1">A ministry is a team that serves together, like Worship Team, Kids Check-in or Parking.</p>
+          </div>
+          <div>
+            <label className="block text-sm font-semibold text-gray-800 mb-1">What is it called?</label>
+            <input
+              autoFocus
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Worship Team"
+              className="w-full border border-gray-300 rounded-xl px-3 py-3 text-base"
+            />
+          </div>
+          {error && <p className="text-sm text-red-600 bg-red-50 rounded-lg p-3">{error}</p>}
+          <div className="flex gap-2">
+            <button type="submit" className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium">
+              Create ministry
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCreating(false)
+                setError('')
+              }}
+              className="px-5 py-2.5 rounded-xl border border-gray-300 bg-white text-sm font-medium hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
       )}
 
-      {isLeader && invites.length > 0 && (
-        <div className="mb-6">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Invitations</h3>
-          <div className="space-y-2">
+      {loading && (
+        <div className="bg-white rounded-2xl border border-gray-200 p-5 animate-pulse mb-6">
+          <div className="h-4 bg-gray-200 rounded w-1/3 mb-3" />
+          <div className="h-3 bg-gray-200 rounded w-2/3" />
+        </div>
+      )}
+
+      {/* Invitations */}
+      {showInvites && (
+        <div className="mb-7">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="w-1.5 h-5 rounded-full bg-blue-600" />
+            <h2 className="text-lg font-bold text-gray-900">You've been invited</h2>
+          </div>
+          <div className="space-y-3">
             {invites.map((r) => (
-              <div key={r.ministry_id} className="flex items-center justify-between border border-gray-200 rounded-lg p-3">
-                <span className="font-medium">{r.ministries.name}</span>
-                <div className="flex gap-2">
-                  <button onClick={() => accept(r.ministry_id)} className="px-3 py-1.5 rounded-md bg-gray-800 text-white text-sm">
-                    Join
+              <div key={r.ministry_id} className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4">
+                <div className="flex items-center gap-3">
+                  <div className="shrink-0 w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <TeamIcon />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-gray-900 break-words">{r.ministries.name}</p>
+                    <p className="text-sm text-gray-500">Someone invited you to join this team.</p>
+                  </div>
+                </div>
+                <div className="flex gap-2 mt-3">
+                  <button onClick={() => accept(r.ministry_id)} className="flex-1 md:flex-none px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium">
+                    Join team
                   </button>
-                  <button onClick={() => decline(r.ministry_id)} className="px-3 py-1.5 rounded-md border border-gray-300 text-sm">
-                    Decline
+                  <button onClick={() => decline(r.ministry_id)} className="flex-1 md:flex-none px-5 py-2.5 rounded-xl border border-gray-300 bg-white text-sm font-medium hover:bg-gray-50">
+                    No thanks
                   </button>
                 </div>
               </div>
@@ -124,58 +197,68 @@ function MinistryPage({ currentUserId, serverId, canManage, isLeader, onChanged 
         </div>
       )}
 
+      {/* Your serving schedule and the team roster */}
+      {mine.length > 0 && (
+        <div className="mb-7">
+          <p className="text-sm text-gray-600 mb-3">
+            Here's when you're scheduled to serve, and who's serving across your teams.
+          </p>
+          <MySchedule currentUserId={currentUserId} serverId={serverId} />
+          <MasterRoster serverId={serverId} />
+        </div>
+      )}
+
+      {/* Not on a team yet */}
+      {noTeamYet && (
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 text-center mb-7">
+          <div className="mx-auto w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+            <TeamIcon className="w-7 h-7" />
+          </div>
+          <h2 className="text-lg font-bold text-gray-900">You're not on a team yet</h2>
+          <p className="text-sm text-gray-600 mt-2 max-w-sm mx-auto">
+            When a ministry leader adds you to a team, your serving schedule will show up here. If someone invites you, look for it under the bell at the top of the screen.
+          </p>
+        </div>
+      )}
+
+      {/* Ministries you lead */}
       {isLeader && (
-        <div className="mb-6">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Ministries you lead</h3>
-          {!loading && led.length === 0 && <p className="text-sm text-gray-400">You don't lead a ministry yet.</p>}
-          <div className="space-y-2">
+        <div className="mb-7">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="w-1.5 h-5 rounded-full bg-blue-600" />
+            <h2 className="text-lg font-bold text-gray-900">Ministries you lead</h2>
+          </div>
+          <p className="text-sm text-gray-500 mb-3">Tap a ministry to manage its members and schedule.</p>
+
+          {!loading && led.length === 0 && (
+            <div className="bg-white rounded-2xl border border-gray-200 p-5 text-sm text-gray-600">
+              You don't lead a ministry yet. Once you're made a leader, it will show up here.
+            </div>
+          )}
+
+          <div className="grid gap-3 md:grid-cols-2">
             {led.map((r) => (
               <button
                 key={r.ministry_id}
                 onClick={() => setSelected(r.ministry_id)}
-                className="w-full text-left border border-gray-200 rounded-lg p-3 hover:bg-gray-50 flex items-center justify-between"
+                className="group text-left bg-white rounded-2xl border border-gray-200 shadow-sm p-4 flex gap-3 items-start hover:shadow-md hover:border-blue-300 transition"
               >
-                <span className="font-medium">{r.ministries.name}</span>
-                <span className="text-xs text-gray-500">Leader</span>
+                <div className="shrink-0 w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <TeamIcon />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <p className="font-semibold text-gray-900 break-words">{r.ministries.name}</p>
+                    <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 rounded-full px-2 py-0.5 shrink-0">Leader</span>
+                  </div>
+                  {r.ministries.description && (
+                    <p className="text-sm text-gray-500 mt-0.5 line-clamp-2 break-words">{r.ministries.description}</p>
+                  )}
+                  <p className="text-sm font-medium text-blue-600 mt-2 group-hover:underline">Manage ›</p>
+                </div>
               </button>
             ))}
           </div>
-        </div>
-      )}
-
-      {canManage && (
-        <div>
-          {creating ? (
-            <form onSubmit={create} className="border border-gray-200 rounded-lg p-3 space-y-2">
-              <input
-                autoFocus
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Ministry name (e.g. Worship Team)"
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-base"
-              />
-              {error && <p className="text-sm text-red-600">{error}</p>}
-              <div className="flex gap-2">
-                <button type="submit" className="px-3 py-1.5 rounded-md bg-gray-800 text-white text-sm">
-                  Create
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCreating(false)
-                    setError('')
-                  }}
-                  className="px-3 py-1.5 rounded-md border border-gray-300 text-sm"
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          ) : (
-            <button onClick={() => setCreating(true)} className="px-3 py-2 rounded-md border border-gray-300 text-sm font-medium">
-              + New ministry
-            </button>
-          )}
         </div>
       )}
     </div>
