@@ -55,7 +55,7 @@ export default async function handler(req, res) {
     title: 'Connext',
     body: text,
     tag: `dm-${convo.id}`,
-    url: '/',
+    url: `/?dm=${convo.id}`,
   })
 
   await Promise.allSettled(

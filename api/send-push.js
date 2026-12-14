@@ -75,7 +75,7 @@ export default async function handler(req, res) {
         title: 'Connext',
         body: mentioned ? `${who} mentioned you in #${channel.name}` : `${who} sent a message in #${channel.name}`,
         tag: `ch-${channel.id}`,
-        url: '/',
+        url: `/?s=${channel.server_id}&c=${channel.id}`,
       })
       try {
         await webpush.sendNotification(
