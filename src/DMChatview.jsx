@@ -14,6 +14,8 @@ import ChecklistCreator from './ChecklistCreator'
 import DMChecklistMessage from './DMChecklistMessage'
 import ScheduleMessagePicker from './ScheduleMessagePicker'
 import chatBg from './assets/chat-bg.png'
+import VoiceRecorder from './VoiceRecorder'
+import VoiceMessage from './VoiceMessage'
 
 function Attachment({ url, type, name, onExpand }) {
   if (type === 'image' || type === 'gif') {
@@ -37,7 +39,7 @@ function Attachment({ url, type, name, onExpand }) {
     )
   }
   if (type === 'audio') {
-    return <audio src={url} controls className="mt-1" />
+    return name?.startsWith('voice_') ? <VoiceMessage url={url} name={name} /> : <audio src={url} controls className="mt-1" />
   }
   if (type === 'pdf') {
     return (
@@ -170,7 +172,7 @@ function DMChatView({ conversation, currentUserId, currentUserEmail, otherProfil
     const ext = filename.split('.').pop().toLowerCase()
     if (ext === 'png' || ext === 'jpg' || ext === 'jpeg') return 'image'
     if (ext === 'mp4') return 'video'
-    if (ext === 'mp3' || ext === 'wav') return 'audio'
+    if (['mp3', 'wav', 'm4a', 'webm', 'ogg', 'aac'].includes(ext)) return 'audio'
     if (ext === 'pdf') return 'pdf'
     return null
   }
@@ -283,6 +285,30 @@ function DMChatView({ conversation, currentUserId, currentUserEmail, otherProfil
     }
     setNewMessage('')
     touchConversation()
+  }
+
+  const [sendingVoice, setSendingVoice] = useState(false)
+  const handleSendVoice = async (file) => {
+    if (sendingVoice) return
+    setSendingVoice(true)
+    const filePath = `dm-${conversation.id}/${Date.now()}-${file.name}`
+    const { error: uploadError } = await supabase.storage.from('attachments').upload(filePath, file)
+    if (uploadError) {
+      console.log('DM voice upload error:', uploadError)
+      setSendingVoice(false)
+      return
+    }
+    const { data: publicUrlData } = supabase.storage.from('attachments').getPublicUrl(filePath)
+    await supabase.from('dm_messages').insert({
+      conversation_id: conversation.id,
+      sender_id: currentUserId,
+      content: '',
+      attachment_url: publicUrlData.publicUrl,
+      attachment_type: 'audio',
+      attachment_name: file.name,
+    })
+    touchConversation()
+    setSendingVoice(false)
   }
 
   const handleSendGif = async (gifUrl) => {
@@ -769,6 +795,11 @@ function DMChatView({ conversation, currentUserId, currentUserEmail, otherProfil
             placeholder={pendingFile ? 'Add a caption...' : `Message ${isGroup ? (conversation.displayName || 'group') : (otherProfile?.display_name || 'member')}...`}
             rows={Math.min(newMessage.split('\n').length, 6)}
             className="block w-full border rounded px-2 py-1.5 resize-none"
+          />
+          <VoiceRecorder
+            onSend={handleSendVoice}
+            hidden={!!newMessage.trim() || !!pendingFile || !!editingMessage}
+            busy={sendingVoice}
           />
           <button type="submit" className="bg-blue-600 text-white px-4 py-[7px] rounded hover:bg-blue-600/90">
             {editingMessage ? 'Save' : 'Send'}

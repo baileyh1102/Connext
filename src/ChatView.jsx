@@ -16,6 +16,8 @@ import { detectMentionQuery, insertMention, mentionify } from './mentions'
 import ReactorList from './ReactorList'
 import chatBg from './assets/chat-bg.png'
 import { useCatchUpCutoff } from './catchUp'
+import VoiceRecorder from './VoiceRecorder'
+import VoiceMessage from './VoiceMessage'
 
 // Renders a message's attachment according to its type — an image, a video/audio
 // player, or a document link for PDFs. Images and videos open in a full-screen
@@ -42,7 +44,7 @@ function Attachment({ url, type, name, onExpand }) {
     )
   }
   if (type === 'audio') {
-    return <audio src={url} controls className="mt-1" />
+    return name?.startsWith('voice_') ? <VoiceMessage url={url} name={name} /> : <audio src={url} controls className="mt-1" />
   }
   if (type === 'pdf') {
     return (
@@ -268,6 +270,18 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
 
   // A GIF is sent as an attachment, same as any image — Giphy's URL is just
   // used directly rather than uploading a file to our own storage
+  const handleSendVoice = async (file) => {
+    if (sendingRef.current) return
+    sendingRef.current = true
+    setSending(true)
+    try {
+      await handleSendAttachment(file, '')
+    } finally {
+      sendingRef.current = false
+      setSending(false)
+    }
+  }
+
   const handleSendGif = async (gifUrl) => {
     setShowGifPicker(false)
     setShowActions(false)
@@ -862,6 +876,12 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
               </button>
                    </div>
 
+          <VoiceRecorder
+            onSend={handleSendVoice}
+            hidden={!!newMessage.trim() || !!pendingFile || !!editingMessage}
+            busy={sending}
+            className="order-last"
+          />
           <div className="relative flex-1">
             {mentionQuery !== null && (
               <MentionAutocomplete members={serverMembers} query={mentionQuery} onSelect={handleSelectMention} />

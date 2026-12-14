@@ -635,7 +635,7 @@ function App() {
     const ext = filename.split('.').pop().toLowerCase()
     if (ext === 'png' || ext === 'jpg' || ext === 'jpeg') return 'image'
     if (ext === 'mp4') return 'video'
-    if (ext === 'mp3' || ext === 'wav') return 'audio'
+    if (['mp3', 'wav', 'm4a', 'webm', 'ogg', 'aac'].includes(ext)) return 'audio'
     if (ext === 'pdf') return 'pdf'
     return null
   }
