@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { supabase } from './supabaseClient'
 import ChannelSettings from './ChannelSettings'
 import TeamTemplatePicker from './TeamTemplatePicker'
+import { extractPalette } from './theme'
 import CategorySettings from './CategorySettings'
 import ChannelIcon from './ChannelIcon'
 
@@ -51,7 +52,7 @@ function isAdmin(member) {
   return PERMISSIONS.every((p) => !!member[p.key])
 }
 
-function ServerSettings({ server, currentUserId, onClose, onDeleteServer, onLeaveServer, onServerUpdated, onTemplateCreated }) {
+function ServerSettings({ server, currentUserId, onClose, onDeleteServer, onLeaveServer, onServerUpdated, onTemplateCreated, onThemeChanged }) {
   const [activeTab, setActiveTab] = useState('general')
   const isCreator = server.created_by === currentUserId
 
@@ -78,6 +79,65 @@ function ServerSettings({ server, currentUserId, onClose, onDeleteServer, onLeav
   const [editingCategory, setEditingCategory] = useState(null)
 
   const [members, setMembers] = useState([])
+
+  const [themeMode, setThemeMode] = useState('default')
+  const [themeColors, setThemeColors] = useState({ primary: null, accent: null })
+  const [themeBusy, setThemeBusy] = useState(false)
+  const [themeMessage, setThemeMessage] = useState('')
+
+  useEffect(() => {
+    supabase
+      .from('servers')
+      .select('theme_mode, theme_primary, theme_accent')
+      .eq('id', server.id)
+      .single()
+      .then(({ data }) => {
+        if (!data) return
+        setThemeMode(data.theme_mode || 'default')
+        setThemeColors({ primary: data.theme_primary, accent: data.theme_accent })
+      })
+  }, [server.id])
+
+  const handlePickThemeMode = async (mode) => {
+    setThemeMode(mode)
+    setThemeMessage('')
+    if (mode === 'logo' && iconUrl) {
+      const palette = await extractPalette(iconUrl)
+      setThemeColors(palette || { primary: null, accent: null })
+      if (!palette) setThemeMessage("Couldn't read colors from the logo.")
+    }
+  }
+
+  const handleSaveTheme = async () => {
+    if (themeBusy) return
+    setThemeBusy(true)
+    setThemeMessage('')
+    let primary = null
+    let accent = null
+    if (themeMode === 'logo') {
+      let palette = themeColors.primary && themeColors.accent ? themeColors : await extractPalette(iconUrl)
+      if (!palette) {
+        setThemeMessage("Couldn't read colors from the logo.")
+        setThemeBusy(false)
+        return
+      }
+      primary = palette.primary
+      accent = palette.accent
+    }
+    const { data, error } = await supabase
+      .from('servers')
+      .update({ theme_mode: themeMode, theme_primary: primary, theme_accent: accent })
+      .eq('id', server.id)
+      .select()
+    if (error || !data || data.length === 0) {
+      setThemeMessage("Couldn't save the theme. You may not have permission.")
+    } else {
+      setThemeColors({ primary, accent })
+      onThemeChanged?.({ mode: themeMode, primary, accent })
+      setThemeMessage('Theme applied!')
+    }
+    setThemeBusy(false)
+  }
   const [openMemberMenu, setOpenMemberMenu] = useState(null)
 
   useEffect(() => {
@@ -272,6 +332,14 @@ function ServerSettings({ server, currentUserId, onClose, onDeleteServer, onLeav
       setSaveMessage('Saved!')
       setIconUrl(finalIconUrl)
       onServerUpdated({ name: name.trim(), description: description.trim(), icon_url: finalIconUrl })
+      if (themeMode === 'logo' && iconFile) {
+        extractPalette(finalIconUrl).then(async (p) => {
+          if (!p) return
+          await supabase.from('servers').update({ theme_primary: p.primary, theme_accent: p.accent }).eq('id', server.id)
+          setThemeColors(p)
+          onThemeChanged?.({ mode: 'logo', primary: p.primary, accent: p.accent })
+        })
+      }
     }
     setSaving(false)
   }
@@ -421,6 +489,39 @@ function ServerSettings({ server, currentUserId, onClose, onDeleteServer, onLeav
                     {saveMessage && <p className="text-sm text-gray-500 mt-2">{saveMessage}</p>}
                   </form>
                 </fieldset>
+
+                {canManageServer && (
+                  <div className="mt-8 pt-6 border-t">
+                    <h3 className="text-sm font-semibold mb-1">Color theme</h3>
+                    <p className="text-xs text-gray-500 mb-3">Choose the colors everyone sees in this server.</p>
+                    <div className="space-y-2">
+                      <label className="flex items-center gap-3 p-3 border rounded-lg cursor-pointer">
+                        <input type="radio" name="server-theme" checked={themeMode === 'default'} onChange={() => handlePickThemeMode('default')} />
+                        <span className="text-sm font-medium">Default</span>
+                      </label>
+                      <label className={`flex items-center gap-3 p-3 border rounded-lg ${iconUrl ? 'cursor-pointer' : 'opacity-50'}`}>
+                        <input type="radio" name="server-theme" disabled={!iconUrl} checked={themeMode === 'logo'} onChange={() => handlePickThemeMode('logo')} />
+                        <span className="text-sm font-medium">Match server logo</span>
+                        {themeMode === 'logo' && themeColors.primary && (
+                          <span className="flex gap-1 ml-auto">
+                            <span className="w-5 h-5 rounded-full border" style={{ background: themeColors.primary }} title="Primary" />
+                            <span className="w-5 h-5 rounded-full border" style={{ background: themeColors.accent }} title="Accent" />
+                          </span>
+                        )}
+                      </label>
+                      {!iconUrl && <p className="text-xs text-gray-400">Upload a server logo to use this option.</p>}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleSaveTheme}
+                      disabled={themeBusy}
+                      className="mt-3 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50 text-sm"
+                    >
+                      {themeBusy ? 'Applying...' : 'Apply theme'}
+                    </button>
+                    {themeMessage && <p className="text-sm text-gray-500 mt-2">{themeMessage}</p>}
+                  </div>
+                )}
 
                 {isCreator && (
                   <div className="mt-8 pt-6 border-t">

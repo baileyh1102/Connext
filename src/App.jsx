@@ -5,6 +5,7 @@ import Dashboard from './Dashboard'
 import ServerRail from './ServerRail'
 import ChannelSidebar from './ChannelSidebar'
 import ServerSettings from './ServerSettings'
+import { applyTheme, clearTheme } from './theme'
 import ResourcesPage from './ResourcesPage'
 import ChatView from './ChatView'
 import ThreadPanel from './ThreadPanel'
@@ -71,6 +72,22 @@ function App() {
   const [homeBubblesMode, setHomeBubblesMode] = useState(false)
   const [homeSwipeDir, setHomeSwipeDir] = useState(1) // 1 = wall exits right, -1 = exits left
   const swipeStart = useRef(null)
+
+  // Apply the selected server's color theme (set by its admin)
+  useEffect(() => {
+    if (!selectedServer?.id) { clearTheme(); return }
+    let cancelled = false
+    supabase
+      .from('servers')
+      .select('theme_mode, theme_primary, theme_accent')
+      .eq('id', selectedServer.id)
+      .single()
+      .then(({ data }) => {
+        if (cancelled) return
+        applyTheme(data ? { mode: data.theme_mode, primary: data.theme_primary, accent: data.theme_accent } : null)
+      })
+    return () => { cancelled = true }
+  }, [selectedServer?.id])
 
   // ---- CHAT STATE ----
   const [messages, setMessages] = useState([]) // top-level messages only (parent_id is null)
@@ -1193,6 +1210,7 @@ function App() {
             server={selectedServer}
             currentUserId={session.user.id}
             onClose={() => setShowServerSettings(false)}
+            onThemeChanged={applyTheme}
             onTemplateCreated={(ch) => {
               setShowServerSettings(false)
               if (ch) setSelectedChannel(ch)
