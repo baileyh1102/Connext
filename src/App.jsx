@@ -97,7 +97,8 @@ function App() {
   const [activeThread, setActiveThread] = useState(null) // the parent message currently open in the thread panel
   const [threadReplies, setThreadReplies] = useState([]) // replies to activeThread
   const [replyCounts, setReplyCounts] = useState({}) // { messageId: count } for showing "X replies" in main chat
-  const activeThreadRef = useRef(null) // always holds the CURRENT activeThread, for use inside the realtime callback below
+  const activeThreadRef = useRef(null)
+  const locallyDeletedRef = useRef(new Set()) // always holds the CURRENT activeThread, for use inside the realtime callback below
 
   // ---- REACTIONS STATE ----
   const [reactionsMap, setReactionsMap] = useState({}) // { messageId: [{ emoji, user_id }, ...] }
@@ -249,6 +250,30 @@ function App() {
 
     const channel = supabase
       .channel(`messages-${selectedChannel.id}`)
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages', filter: `channel_id=eq.${selectedChannel.id}` }, (payload) => {
+        const gone = payload.old
+        if (!gone?.id) return
+        if (locallyDeletedRef.current.has(gone.id)) {
+          locallyDeletedRef.current.delete(gone.id)
+          return
+        }
+        setMessages((current) => current.filter((m) => m.id !== gone.id))
+        setThreadReplies((current) => current.filter((m) => m.id !== gone.id))
+        if (gone.parent_id) {
+          setReplyCounts((current) => {
+            const updated = { ...current }
+            const n = (updated[gone.parent_id] || 1) - 1
+            if (n <= 0) delete updated[gone.parent_id]
+            else updated[gone.parent_id] = n
+            return updated
+          })
+        }
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter: `channel_id=eq.${selectedChannel.id}` }, (payload) => {
+        const upd = payload.new
+        setMessages((current) => current.map((m) => (m.id === upd.id ? { ...m, ...upd } : m)))
+        setThreadReplies((current) => current.map((m) => (m.id === upd.id ? { ...m, ...upd } : m)))
+      })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `channel_id=eq.${selectedChannel.id}` }, (payload) => {
         if (payload.new.parent_id) {
           // It's a reply — bump the count for its parent, and add it to the open thread if that thread is currently active.
@@ -627,6 +652,7 @@ function App() {
   // (we only set up INSERT), so we also remove it from local state directly.
   // If this was a reply (parentId provided), also decrements its parent's reply count.
   const handleDeleteMessage = async (messageId, parentId) => {
+    locallyDeletedRef.current.add(messageId)
     const { error } = await supabase.from('messages').delete().eq('id', messageId)
     if (!error) {
       setMessages((current) => current.filter((m) => m.id !== messageId))
