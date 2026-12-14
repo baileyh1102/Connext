@@ -385,7 +385,7 @@ useEffect(() => {
         )}
 
         {/* ---- FEED ---- */}
-        <div className="border border-gray-200 bg-gray-50 px-4 py-4 space-y-4 flex-1 rounded-lg pointer-events-auto overflow-y-auto">
+        <div className="border-y border-gray-300 px-0 py-4 space-y-4 flex-1 pointer-events-auto overflow-y-auto">
           {posts.length === 0 && (
             <p className="text-center text-gray-400 text-sm py-12">No posts yet — be the first to share.</p>
           )}
