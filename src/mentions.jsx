@@ -29,6 +29,7 @@ export function insertMention(text, cursorPos, displayName) {
 // (longest names checked first, so "@Anna Banks" doesn't get mis-matched by
 // a member simply named "Anna").
 export function extractMentionedUserIds(content, members) {
+  if (/(^|\s)@channel(?!\w)/.test(content || '')) return members.map((m) => m.user_id).filter(Boolean)
   const sorted = [...members].sort((a, b) => (b.display_name?.length || 0) - (a.display_name?.length || 0))
   const matchedIds = new Set()
   let remaining = content
@@ -49,7 +50,7 @@ export function extractMentionedUserIds(content, members) {
 export function mentionify(content, members) {
   if (!content) return [content]
 
-  const sorted = [...members].filter((m) => m.display_name).sort((a, b) => b.display_name.length - a.display_name.length)
+  const sorted = [...members, { user_id: '__channel', display_name: 'channel' }].filter((m) => m.display_name).sort((a, b) => b.display_name.length - a.display_name.length)
   if (sorted.length === 0) return [content]
 
   const pattern = new RegExp(`(@(?:${sorted.map((m) => m.display_name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')}))`, 'g')
