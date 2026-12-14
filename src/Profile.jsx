@@ -133,14 +133,21 @@ function Profile({ session, onClose }) {
           />
 
         <label className="block text-sm font-medium mb-1">Birthday</label>
-          <input
-            type="date"
-            value={birthDate}
-            onChange={(e) => setBirthDate(e.target.value)}
-            max={new Date().toISOString().slice(0, 10)}
+                    <div className="relative mb-4">
+            <input
+              type="date"
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
+              max={new Date().toISOString().slice(0, 10)}
               style={{ minWidth: 0, maxWidth: '100%', WebkitAppearance: 'none', appearance: 'none', boxSizing: 'border-box' }}
-            className="w-full p-2 mb-4 border rounded"
-          />
+              className="w-full p-2 border rounded"
+            />
+            {!birthDate && (
+              <span className="md:hidden pointer-events-none absolute left-px top-px bottom-px right-10 flex items-center pl-2 bg-white text-gray-400 rounded-l">
+                Date…
+              </span>
+            )}
+          </div>
 
           <label className="block text-sm font-medium mb-1">Status</label>
           <p className="text-xs text-gray-400 mb-2">Shown while you're actually connected — you'll automatically appear offline otherwise.</p>
