@@ -63,6 +63,7 @@ let applied = []
 export function clearTheme() {
   const root = document.documentElement
   applied.forEach((name) => root.style.removeProperty(name))
+  root.classList.remove('server-themed')
   applied = []
 }
 
@@ -71,6 +72,7 @@ export function applyTheme(theme) {
   if (!theme || theme.mode !== 'logo' || !theme.primary || !theme.accent) return
   const root = document.documentElement
   const set = (name, value) => { root.style.setProperty(name, value); applied.push(name) }
+  root.classList.add('server-themed')
 
   // primary replaces the blues (buttons, links), kept dark enough for white text
   buildScale(theme.primary, 600, 0.3, 0.47, 0.45).forEach(([step, hex]) => set(`--color-blue-${step}`, hex))
@@ -80,8 +82,9 @@ export function applyTheme(theme) {
 
   // grays pick up a faint tint of the accent hue
   const [ah, as] = hexToHsl(theme.accent)
-  const tintS = Math.max(0.06, Math.min(0.16, as * 0.25))
-  STEPS.forEach((step, i) => set(`--color-gray-${step}`, hslToHex(ah, tintS, GRAY_L[i])))
+  const tintDark = Math.max(0.06, Math.min(0.16, as * 0.25))
+  const tintLight = Math.max(0.12, Math.min(0.32, as * 0.6))
+  STEPS.forEach((step, i) => set(`--color-gray-${step}`, hslToHex(ah, GRAY_L[i] > 0.8 ? tintLight : tintDark, GRAY_L[i])))
 }
 
 function hueDist(a, b) {

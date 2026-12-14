@@ -126,3 +126,10 @@ input[type="date"]::-webkit-date-and-time-value {
     to { width: 0; opacity: 0; }
   }
 }
+
+/* When a server uses the logo color theme, swap the picture backgrounds for a soft gradient of the theme colors */
+html.server-themed [style*="mascot_stock_image"],
+html.server-themed [style*="chat-bg"] {
+  background-image: linear-gradient(135deg, var(--color-blue-100), var(--color-indigo-200)) !important;
+  background-size: cover !important;
+}
