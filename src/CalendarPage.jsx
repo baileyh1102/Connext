@@ -253,7 +253,7 @@ function CalendarPage({ selectedServer, isAdmin }) {
 
   return (
     <div
-      className="flex-1 overflow-y-auto bg-gray-100 md:pt-8 themed-scroll"
+      className="flex-1 overflow-y-auto bg-gray-100 md:pt-16 themed-scroll"
       style={isDesktop ? { backgroundImage: `url(${calendarBg})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
     >
       <div className="max-w-3xl mx-auto w-full p-4 md:p-6 pb-10">

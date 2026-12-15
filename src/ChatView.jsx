@@ -414,7 +414,7 @@ function ChatView({ messages, profilesMap, newMessage, setNewMessage, handleSend
             <div
         ref={scrollContainerRef}
         onScroll={handleChatScroll}
-        className="flex-1 overflow-y-auto overflow-x-hidden touch-pan-y px-4 pt-4 md:pt-12 pb-14 space-y-3"
+        className="flex-1 overflow-y-auto overflow-x-hidden touch-pan-y px-4 pt-4 md:pt-24 pb-14 space-y-3"
         style={{
           backgroundImage: `url(${chatBg})`,
           backgroundSize: 'cover',
