@@ -446,7 +446,7 @@ function DMChatView({ conversation, currentUserId, currentUserEmail, otherProfil
         </button>
       )}
       <div
-        className="flex-1 overflow-y-auto overflow-x-hidden touch-pan-y p-4 space-y-3"
+        className="flex-1 overflow-y-auto overflow-x-hidden touch-pan-y p-4 md:pt-12 space-y-3"
         style={{
           backgroundImage: `url(${chatBg})`,
           backgroundSize: 'cover',
