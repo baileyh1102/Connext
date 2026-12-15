@@ -1007,7 +1007,7 @@ function App() {
           } ${currentPage === 'chat' ? 'md:w-[236px]' : 'md:w-0'}`}
         >
           <div
-            className={`w-[232px] md:w-[236px] h-full pl-2 pt-0 pb-2 md:pl-3 md:pt-3 md:pb-3 *:rounded-b-3xl md:*:rounded-3xl transition-transform duration-300 ease-in-out ${
+            className={`w-[232px] md:w-[236px] h-full pl-2 pt-0 pb-2 md:pl-3 md:pt-3 md:pb-3 *:rounded-3xl transition-transform duration-300 ease-in-out ${
               mobileSidebarOpen && currentPage === 'chat' ? 'translate-x-0' : '-translate-x-full'
             } ${currentPage === 'chat' ? 'md:translate-x-0' : 'md:-translate-x-full'}`}
           >
@@ -1029,7 +1029,7 @@ function App() {
           } ${currentPage === 'dm' ? 'md:w-[236px]' : 'md:w-0'}`}
         >
           <div
-              className={`w-[232px] md:w-[236px] h-full pl-2 pt-0 pb-2 md:pl-3 md:pt-3 md:pb-3 *:rounded-b-3xl md:*:rounded-3xl transition-transform duration-300 ease-in-out ${
+              className={`w-[232px] md:w-[236px] h-full pl-2 pt-0 pb-2 md:pl-3 md:pt-3 md:pb-3 *:rounded-3xl transition-transform duration-300 ease-in-out ${
               currentPage === 'dm' ? 'translate-x-0' : '-translate-x-full'
             }`}
           >
