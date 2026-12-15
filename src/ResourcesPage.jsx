@@ -380,8 +380,8 @@ function ResourcesPage({ server, currentUserId }) {
 
   return (
     <div
-      className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden touch-pan-y bg-gray-100 md:pt-8"
-      style={window.innerWidth >= 768 ? { backgroundImage: `url(${pageBg})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
+      className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden touch-pan-y bg-gray-100 md:bg-transparent md:before:content-[''] md:before:fixed md:before:inset-0 md:before:-z-10 md:before:bg-cover md:before:bg-center md:before:[background-image:var(--pg)] md:pt-8"
+      style={{ '--pg': `url(${pageBg})` }}
     >
       <div className="max-w-3xl mx-auto p-4 md:p-6 pb-10">
         {editing ? (

@@ -1045,7 +1045,7 @@ function App() {
             />
           </div>
         </div>
-      <div className={`relative flex flex-col flex-1 min-w-0 ${['home', 'calendar'].includes(currentPage) ? 'bg-transparent' : ['resources', 'ministry'].includes(currentPage) ? 'bg-gray-100' : 'bg-white'}`}>
+      <div className={`relative flex flex-col flex-1 min-w-0 ${['home', 'calendar', 'resources', 'ministry'].includes(currentPage) ? 'bg-transparent' : ['resources', 'ministry'].includes(currentPage) ? 'bg-gray-100' : 'bg-white'}`}>
           {/* ---- HEADER: page switcher (Chat/Prayer Wall/Calendar) + avatar button that opens the dashboard dropdown ---- */}
           <div className="h-[88px] pt-5 md:h-[65px] md:pt-0 bg-white border-b border-gray-200 md:border md:rounded-3xl md:mx-3 md:mt-3 md:-mb-8 md:z-20 md:shadow-sm px-2 md:px-4 flex justify-between items-center relative">
             <img
