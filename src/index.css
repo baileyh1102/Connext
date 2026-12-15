@@ -132,3 +132,11 @@ html.server-themed [style*="mascot_stock_image"],
 html.server-themed [style*="chat-bg"] {
   background-color: var(--color-blue-200) !important;
 }
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

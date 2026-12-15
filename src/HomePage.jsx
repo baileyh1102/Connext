@@ -295,7 +295,7 @@ useEffect(() => {
 
     return (
     <div
-      className="relative flex-1 overflow-y-auto overflow-x-hidden touch-pan-y bg-gray-100 themed-scroll md:[background-image:var(--home-bg)] md:bg-cover md:bg-center"
+      className="relative flex-1 overflow-y-auto overflow-x-hidden touch-pan-y bg-gray-100 no-scrollbar md:[background-image:var(--home-bg)] md:bg-cover md:bg-center"
       style={{ '--home-bg': `url(${homeBg})` }}
     >
       {(bubblesRevealed || window.innerWidth >= 768) && (
@@ -385,7 +385,7 @@ useEffect(() => {
         )}
 
         {/* ---- FEED ---- */}
-        <div className="border-y border-gray-300 px-0 py-4 space-y-4 flex-1 pointer-events-auto overflow-y-auto themed-scroll">
+        <div className="border border-gray-300 rounded-2xl bg-transparent px-2 py-3 space-y-4 flex-1 pointer-events-auto overflow-y-auto no-scrollbar">
           {posts.length === 0 && (
             <p className="text-center text-gray-400 text-sm py-12">No posts yet — be the first to share.</p>
           )}
