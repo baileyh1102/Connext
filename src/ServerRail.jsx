@@ -27,12 +27,12 @@ function ServerRail({ servers, selectedServer, setSelectedServer, onSelectServer
   }
 
   return (
-    <div className="w-16 bg-indigo-900/70 backdrop-blur-xl border border-white/20 shadow-xl flex flex-col items-center py-3 gap-2 overflow-y-auto themed-scroll-indigo relative rounded-3xl">
+    <div className="w-16 bg-indigo-900/70 backdrop-blur-xl border border-white/20 shadow-xl flex flex-col items-center py-3 gap-2 overflow-y-auto themed-scroll-indigo relative rounded-3xl jiggle-in">
       <button
         onClick={onOpenDMs}
         title="Direct Messages"
-        className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all flex-shrink-0 overflow-hidden p-1.5 ${
-          isDMActive ? 'bg-indigo-500 rounded-xl' : 'bg-indigo-700 hover:rounded-xl hover:bg-indigo-600'
+        className={`w-12 h-12 rounded-2xl flex items-center justify-center spring spring-hover flex-shrink-0 overflow-hidden p-1.5 ${
+          isDMActive ? 'bg-indigo-500 rounded-xl' : 'bg-indigo-700'
         }`}
       >
         <img src={dmIcon} alt="Direct Messages" className="w-full h-full object-contain" />
@@ -49,8 +49,8 @@ function ServerRail({ servers, selectedServer, setSelectedServer, onSelectServer
             setLeaveTarget(srv)
           }}
           title={srv.name}
-          className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white font-bold cursor-pointer transition-all flex-shrink-0 overflow-hidden ${
-            selectedServer?.id === srv.id ? 'bg-indigo-500 rounded-xl' : 'bg-indigo-600 hover:rounded-xl hover:bg-indigo-500'
+          className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white font-bold cursor-pointer spring spring-hover flex-shrink-0 overflow-hidden ${
+            selectedServer?.id === srv.id ? 'bg-indigo-500 rounded-xl' : 'bg-indigo-600'
           }`}
         >
           {srv.icon_url ? (
@@ -65,7 +65,7 @@ function ServerRail({ servers, selectedServer, setSelectedServer, onSelectServer
 
       <button
         onClick={() => setMode(mode ? null : 'menu')}
-        className="w-12 h-12 rounded-2xl bg-indigo-800 flex items-center justify-center text-indigo-300 text-2xl leading-none hover:bg-indigo-700 hover:text-white hover:rounded-xl transition-all flex-shrink-0"
+        className="w-12 h-12 rounded-2xl bg-indigo-800 flex items-center justify-center text-indigo-300 text-2xl leading-none hover:text-white spring spring-hover flex-shrink-0"
       >
         <span className="-translate-y-px">+</span>
       </button>

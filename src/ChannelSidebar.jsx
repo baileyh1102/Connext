@@ -51,8 +51,8 @@ function ChannelItem({ ch, isSelected, onSelect, onOpenSettings, canManageChanne
         e.preventDefault()
         onOpenSettings(ch)
       }}
-      className={`group relative flex items-center justify-between px-3 py-2 rounded cursor-pointer text-sm ${
-        isSelected ? 'bg-gray-700 text-white' : 'hover:bg-gray-700'
+      className={`group relative flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer text-sm spring spring-hover ${
+        isSelected ? 'bg-white/10 text-white jiggle-pop' : ''
       }`}
     >
       {lineBefore && <DropLine className="-top-[2px]" />}
@@ -593,7 +593,7 @@ function ChannelSidebar({ selectedChannel, setSelectedChannel, selectedServer, o
         {selectedServer && <ServerMenu onOpenSettings={onOpenServerSettings} />}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-2">
+      <div key={selectedServer?.id} className="flex-1 overflow-y-auto p-2 jiggle-in">
         <DropContext.Provider value={drop}>
           <DndContext
             sensors={sensors}
@@ -642,7 +642,7 @@ function ChannelSidebar({ selectedChannel, setSelectedChannel, selectedServer, o
             {createPortal(
               <DragOverlay dropAnimation={null}>
                 {activeDrag?.type === 'channel' && activeDrag.item && (
-                  <div className="flex items-center gap-2 px-3 py-2 rounded bg-gray-700 text-white text-sm shadow-lg w-52 opacity-95">
+                  <div className="flex items-center gap-2 px-3 py-2 rounded bg-gray-700 text-white text-sm shadow-lg w-52 opacity-95 wobble">
                     <ChannelIcon locked={activeDrag.item.isPrivate} className="opacity-80" /> {activeDrag.item.name}
                   </div>
                 )}
