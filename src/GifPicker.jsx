@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import LoadingScreen from './LoadingScreen'
 
 const GIPHY_API_KEY = import.meta.env.VITE_GIPHY_API_KEY
 
@@ -64,7 +65,7 @@ function GifPicker({ onSelect, onClose }) {
 
       <div className="flex-1 overflow-y-auto p-2">
         {loading ? (
-          <p className="text-sm text-gray-400 text-center mt-8">Loading...</p>
+          <LoadingScreen />
         ) : gifs.length === 0 ? (
           <p className="text-sm text-gray-400 text-center mt-8">No GIFs found.</p>
         ) : (
