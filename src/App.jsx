@@ -1016,7 +1016,7 @@ function App() {
               setSelectedChannel={setSelectedChannel}
               selectedServer={selectedServer}
               onOpenServerSettings={() => setShowServerSettings(true)}
-              onChannelPicked={() => setMobileSidebarOpen(false)}
+              onChannelPicked={() => { setMobileSidebarOpen(false); setMobileServersOpen(false) }}
               currentUserId={session.user.id}
             />
           </div>
