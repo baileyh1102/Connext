@@ -102,7 +102,7 @@ function MinistryPage({ currentUserId, serverId, canManage, isLeader, onChanged 
 
   return (
     <div
-      className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 md:pt-24 pb-10 w-full bg-gray-100 [&>*]:max-w-3xl [&>*]:mx-auto [&>*]:w-full"
+      className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 md:pt-14 pb-10 w-full bg-gray-100 [&>*]:max-w-3xl [&>*]:mx-auto [&>*]:w-full"
       style={window.innerWidth >= 768 ? { backgroundImage: `url(${pageBg})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
     >
       {/* Warm welcome */}
