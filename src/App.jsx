@@ -960,7 +960,7 @@ function App() {
   // ================= LOGGED-IN VIEW =================
   if (session) {
     return (
-      <div className="flex h-dvh w-full overflow-hidden bg-white" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+      <div className={`flex h-dvh w-full overflow-hidden ${['home', 'resources', 'ministry', 'calendar'].includes(currentPage) ? 'bg-gray-100' : 'bg-white'}`} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
                <div
           className={`flex flex-shrink-0 fixed md:static top-0 bottom-[calc(58px_+_max(env(safe-area-inset-bottom)_-_14px,0px))] md:inset-y-0 z-50 md:z-auto pl-2 pt-0 pb-2 md:pl-3 md:pt-3 md:pb-3 transition-[left] duration-300 ease-in-out ${
             mobileServersOpen ? 'left-0' : '-left-[72px]'
