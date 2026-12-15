@@ -962,7 +962,7 @@ function App() {
     return (
       <div className="flex h-dvh w-full overflow-hidden bg-gray-200" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
                <div
-          className={`flex flex-shrink-0 fixed md:static inset-y-0 z-50 md:z-auto pl-2 pt-[calc(env(safe-area-inset-top)+8px)] pb-[calc(env(safe-area-inset-bottom)+8px)] md:pl-3 md:pt-3 md:pb-3 transition-[left] duration-300 ease-in-out ${
+          className={`flex flex-shrink-0 fixed md:static inset-y-0 z-50 md:z-auto pl-2 py-2 md:pl-3 md:py-3 transition-[left] duration-300 ease-in-out ${
             mobileServersOpen ? 'left-0' : '-left-[72px]'
           } md:left-auto`}
         >
