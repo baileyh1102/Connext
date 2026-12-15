@@ -587,7 +587,7 @@ function ChannelSidebar({ selectedChannel, setSelectedChannel, selectedServer, o
   const grouped = getGroupedChannels()
 
   return (
-    <div className="w-56 h-full bg-gray-800 text-gray-300 flex flex-col">
+    <div className="w-56 h-full bg-gray-800/70 backdrop-blur-xl border border-white/10 shadow-xl text-gray-300 flex flex-col">
       <div className="h-[65px] px-4 font-bold text-white border-b border-gray-700 flex items-center justify-between">
         <span className="truncate">{selectedServer?.name || 'Connext'}</span>
         {selectedServer && <ServerMenu onOpenSettings={onOpenServerSettings} />}

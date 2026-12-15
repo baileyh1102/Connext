@@ -27,7 +27,7 @@ function ServerRail({ servers, selectedServer, setSelectedServer, onSelectServer
   }
 
   return (
-    <div className="w-16 bg-indigo-900 flex flex-col items-center py-3 gap-2 overflow-y-auto themed-scroll-indigo relative rounded-3xl">
+    <div className="w-16 bg-indigo-900/70 backdrop-blur-xl border border-white/20 shadow-xl flex flex-col items-center py-3 gap-2 overflow-y-auto themed-scroll-indigo relative rounded-3xl">
       <button
         onClick={onOpenDMs}
         title="Direct Messages"
