@@ -960,10 +960,10 @@ function App() {
   // ================= LOGGED-IN VIEW =================
   if (session) {
     return (
-      <div className="flex h-dvh w-full overflow-hidden" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+      <div className="flex h-dvh w-full overflow-hidden bg-gray-200" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
                <div
-          className={`flex flex-shrink-0 fixed md:static inset-y-0 z-50 md:z-auto transition-[left] duration-300 ease-in-out ${
-            mobileServersOpen ? 'left-0' : '-left-16'
+          className={`flex flex-shrink-0 fixed md:static inset-y-0 z-50 md:z-auto pl-2 py-2 md:pl-3 md:py-3 transition-[left] duration-300 ease-in-out ${
+            mobileServersOpen ? 'left-0' : '-left-[72px]'
           } md:left-auto`}
         >
           <ServerRail
@@ -1002,12 +1002,12 @@ function App() {
         {/* Mobile: fixed overlay that slides over the chat area, toggled by the hamburger button.
             Desktop (md+): unchanged from before — pushes/slides inline based on currentPage. */}
         <div
-          className={`fixed md:static inset-y-0 ${mobileServersOpen ? 'left-16' : 'left-0'} md:left-auto z-40 md:z-auto h-full overflow-hidden transition-all duration-300 ease-in-out flex-shrink-0 ${
-            mobileSidebarOpen && currentPage === 'chat' ? 'w-56' : 'w-0'
-          } ${currentPage === 'chat' ? 'md:w-56' : 'md:w-0'}`}
+          className={`fixed md:static inset-y-0 ${mobileServersOpen ? 'left-[72px]' : 'left-0'} md:left-auto z-40 md:z-auto h-full overflow-hidden transition-all duration-300 ease-in-out flex-shrink-0 ${
+            mobileSidebarOpen && currentPage === 'chat' ? 'w-[232px]' : 'w-0'
+          } ${currentPage === 'chat' ? 'md:w-[236px]' : 'md:w-0'}`}
         >
           <div
-            className={`w-56 h-full transition-transform duration-300 ease-in-out ${
+            className={`w-[232px] md:w-[236px] h-full pl-2 py-2 md:pl-3 md:py-3 *:rounded-3xl *:overflow-hidden transition-transform duration-300 ease-in-out ${
               mobileSidebarOpen && currentPage === 'chat' ? 'translate-x-0' : '-translate-x-full'
             } ${currentPage === 'chat' ? 'md:translate-x-0' : 'md:-translate-x-full'}`}
           >
@@ -1025,11 +1025,11 @@ function App() {
         {/* Same slide pattern, but for the DM sidebar — active when currentPage is 'dm' */}
         <div
           className={`fixed md:static inset-y-0 ${mobileServersOpen ? 'left-16' : 'left-0'} md:left-auto z-40 md:z-auto h-full overflow-hidden transition-all duration-300 ease-in-out flex-shrink-0 ${
-            mobileSidebarOpen && currentPage === 'dm' ? 'w-56' : 'w-0'
-          } ${currentPage === 'dm' ? 'md:w-56' : 'md:w-0'}`}
+            mobileSidebarOpen && currentPage === 'dm' ? 'w-[232px]' : 'w-0'
+          } ${currentPage === 'dm' ? 'md:w-[236px]' : 'md:w-0'}`}
         >
           <div
-            className={`w-56 h-full transition-transform duration-300 ease-in-out ${
+            className={`w-[232px] md:w-[236px] h-full pl-2 py-2 md:pl-3 md:py-3 *:rounded-3xl *:overflow-hidden transition-transform duration-300 ease-in-out ${
               currentPage === 'dm' ? 'translate-x-0' : '-translate-x-full'
             }`}
           >
