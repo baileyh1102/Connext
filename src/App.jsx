@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from './supabaseClient'
 import Profile from './Profile'
+import HeaderFit from './HeaderFit'
 import Dashboard from './Dashboard'
 import ServerRail from './ServerRail'
 import ChannelSidebar from './ChannelSidebar'
@@ -1050,25 +1051,24 @@ function App() {
             <img
               src={connextLogo}
               alt="Connext"
-              className="hidden md:block absolute left-1/2 -translate-x-1/2 h-15"
+              data-header-logo className="hidden md:block absolute left-1/2 -translate-x-1/2 h-15"
             />
-            <div className="flex items-center gap-2 md:gap-4">
-             
-              <div className="hidden md:block">
-                <PageNav currentPage={currentPage} setCurrentPage={setCurrentPage} showMinistry={showMinistry} />
-              </div>
-              {currentPage === 'dm' && (
-                <span className="md:hidden font-heading font-semibold text-gray-900 truncate max-w-[9rem]">
-                  {selectedConversation?.is_group ? selectedConversation.displayName : (conversationOtherProfile?.display_name || 'Messages')}
-                </span>
-              )}
-              {currentPage === 'chat' && selectedChannel && selectedServer && (
-                <ChannelViewerCount channel={selectedChannel} server={selectedServer} />
-              )}
-              {currentPage === 'dm' && (
-                <span className="hidden md:inline text-gray-400 text-sm">{selectedConversation?.is_group ? selectedConversation.displayName : (conversationOtherProfile?.display_name || '...')}</span>
-              )}
-            </div>
+            <HeaderFit>
+  <div className="hidden md:block" data-fit-group>
+    <PageNav currentPage={currentPage} setCurrentPage={setCurrentPage} showMinistry={showMinistry} />
+  </div>
+  {currentPage === 'dm' && (
+    <span className="md:hidden font-heading font-semibold text-gray-900 truncate max-w-[9rem]">
+      {selectedConversation?.is_group ? selectedConversation.displayName : (conversationOtherProfile?.display_name || 'Messages')}
+    </span>
+  )}
+  {currentPage === 'chat' && selectedChannel && selectedServer && (
+    <ChannelViewerCount channel={selectedChannel} server={selectedServer} />
+  )}
+  {currentPage === 'dm' && (
+    <span className="hidden md:inline text-gray-400 text-sm">{selectedConversation?.is_group ? selectedConversation.displayName : (conversationOtherProfile?.display_name || '...')}</span>
+  )}
+          </HeaderFit>
             <div className="flex items-center gap-3">
               <NotificationBell currentUserId={session.user.id} />
             <button onClick={() => setShowDashboard(!showDashboard)} className="relative flex items-center gap-2">
