@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useState } from 'react'
 import dmIcon from './assets/Mascot.png'
 
@@ -70,123 +71,129 @@ function ServerRail({ servers, selectedServer, setSelectedServer, onSelectServer
         <span className="-translate-y-px">+</span>
       </button>
 
-            {/* ---- LEAVE SERVER MENU ---- */}
-      {leaveTarget && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setLeaveTarget(null)}>
-          <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-lg shadow-lg w-80 p-5">
-            <h3 className="text-lg font-bold text-gray-900 mb-2 truncate">{leaveTarget.name}</h3>
-            {leaveTarget.created_by === currentUserId ? (
-              <>
-                <p className="text-sm text-gray-600 mb-4">
-                  You own this server, so you can't leave it. To remove it, open Server Settings → General → Danger Zone.
-                </p>
-                <div className="flex justify-end">
-                  <button onClick={() => setLeaveTarget(null)} className="text-sm text-gray-500 hover:text-gray-700 px-3 py-2">
-                    Close
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="text-sm text-gray-600 mb-4">
-                  Leave this server? You'll lose access to its channels until you're invited again.
-                </p>
-                <div className="flex justify-end gap-2">
-                  <button onClick={() => setLeaveTarget(null)} className="text-sm text-gray-500 hover:text-gray-700 px-3 py-2">
-                    Cancel
-                  </button>
-                  <button
-                    onClick={async () => {
-                      await onLeaveServer(leaveTarget.id)
-                      setLeaveTarget(null)
-                    }}
-                    className="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700"
-                  >
-                    Leave server
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+            {/* ---- POP-UPS: rendered on the page itself (portal) so the rail's glass blur can't squish them ---- */}
+      {createPortal(
+        <>
+          {/* LEAVE SERVER MENU */}
+          {leaveTarget && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100]" onClick={() => setLeaveTarget(null)}>
+              <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-lg shadow-lg w-80 p-5">
+                <h3 className="text-lg font-bold text-gray-900 mb-2 truncate">{leaveTarget.name}</h3>
+                {leaveTarget.created_by === currentUserId ? (
+                  <>
+                    <p className="text-sm text-gray-600 mb-4">
+                      You own this server, so you can't leave it. To remove it, open Server Settings → General → Danger Zone.
+                    </p>
+                    <div className="flex justify-end">
+                      <button onClick={() => setLeaveTarget(null)} className="text-sm text-gray-500 hover:text-gray-700 px-3 py-2">
+                        Close
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Leave this server? You'll lose access to its channels until you're invited again.
+                    </p>
+                    <div className="flex justify-end gap-2">
+                      <button onClick={() => setLeaveTarget(null)} className="text-sm text-gray-500 hover:text-gray-700 px-3 py-2">
+                        Cancel
+                      </button>
+                      <button
+                        onClick={async () => {
+                          await onLeaveServer(leaveTarget.id)
+                          setLeaveTarget(null)
+                        }}
+                        className="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700"
+                      >
+                        Leave server
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
 
-      {/* ---- CHOICE MENU: Create or Join — full centered overlay, so it's never clipped by the rail's own overflow-y-auto ---- */}
-      {mode === 'menu' && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setMode(null)}>
-          <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-lg shadow-lg w-72 p-2">
-            <button
-              onClick={() => setMode('create')}
-              className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 rounded"
-            >
-              <span className="font-medium">Create a Server</span>
-              <span className="block text-xs text-gray-400">Start a new community</span>
-            </button>
-            <button
-              onClick={() => setMode('join')}
-              className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 rounded"
-            >
-              <span className="font-medium">Join a Server</span>
-              <span className="block text-xs text-gray-400">Enter an invite code</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* ---- CREATE FORM: full centered overlay, matching Profile/ServerSettings ---- */}
-      {mode === 'create' && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-lg w-96 p-6">
-            <h3 className="text-lg font-bold mb-4">Create a Server</h3>
-            <form onSubmit={handleCreateSubmit}>
-              <label className="block text-sm font-medium mb-1">Server Name</label>
-              <input
-                type="text"
-                autoFocus
-                value={newServerName}
-                onChange={(e) => setNewServerName(e.target.value)}
-                placeholder="e.g. Epic Server"
-                className="w-full border rounded p-2 text-sm mb-4"
-              />
-              <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setMode(null)} className="text-sm text-gray-500 hover:text-gray-700 px-3 py-2">
-                  Cancel
+          {/* CHOICE MENU: Create or Join */}
+          {mode === 'menu' && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100]" onClick={() => setMode(null)}>
+              <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-lg shadow-lg w-72 p-2">
+                <button
+                  onClick={() => setMode('create')}
+                  className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 rounded"
+                >
+                  <span className="font-medium">Create a Server</span>
+                  <span className="block text-xs text-gray-400">Start a new community</span>
                 </button>
-                <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700">
-                  Create
+                <button
+                  onClick={() => setMode('join')}
+                  className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 rounded"
+                >
+                  <span className="font-medium">Join a Server</span>
+                  <span className="block text-xs text-gray-400">Enter an invite code</span>
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+            </div>
+          )}
 
-      {/* ---- JOIN FORM: full centered overlay ---- */}
-      {mode === 'join' && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-lg w-96 p-6">
-            <h3 className="text-lg font-bold mb-4">Join a Server</h3>
-            <form onSubmit={handleJoinSubmit}>
-              <label className="block text-sm font-medium mb-1">Invite Code</label>
-              <input
-                type="text"
-                autoFocus
-                value={joinCode}
-                onChange={(e) => setJoinCode(e.target.value)}
-                placeholder="e.g. X7K9QPLM"
-                className="w-full border rounded p-2 text-sm mb-4 font-mono"
-              />
-              <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setMode(null)} className="text-sm text-gray-500 hover:text-gray-700 px-3 py-2">
-                  Cancel
-                </button>
-                <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700">
-                  Join
-                </button>
+          {/* CREATE FORM */}
+          {mode === 'create' && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4">
+              <div className="bg-white rounded-lg shadow-lg w-96 max-w-full p-6">
+                <h3 className="text-lg font-bold mb-4">Create a Server</h3>
+                <form onSubmit={handleCreateSubmit}>
+                  <label className="block text-sm font-medium mb-1">Server Name</label>
+                  <input
+                    type="text"
+                    autoFocus
+                    value={newServerName}
+                    onChange={(e) => setNewServerName(e.target.value)}
+                    placeholder="e.g. Epic Server"
+                    className="w-full border rounded p-2 text-sm mb-4"
+                  />
+                  <div className="flex justify-end gap-2">
+                    <button type="button" onClick={() => setMode(null)} className="text-sm text-gray-500 hover:text-gray-700 px-3 py-2">
+                      Cancel
+                    </button>
+                    <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700">
+                      Create
+                    </button>
+                  </div>
+                </form>
               </div>
-            </form>
-          </div>
-        </div>
+            </div>
+          )}
+
+          {/* JOIN FORM */}
+          {mode === 'join' && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4">
+              <div className="bg-white rounded-lg shadow-lg w-96 max-w-full p-6">
+                <h3 className="text-lg font-bold mb-4">Join a Server</h3>
+                <form onSubmit={handleJoinSubmit}>
+                  <label className="block text-sm font-medium mb-1">Invite Code</label>
+                  <input
+                    type="text"
+                    autoFocus
+                    value={joinCode}
+                    onChange={(e) => setJoinCode(e.target.value)}
+                    placeholder="e.g. X7K9QPLM"
+                    className="w-full border rounded p-2 text-sm mb-4 font-mono"
+                  />
+                  <div className="flex justify-end gap-2">
+                    <button type="button" onClick={() => setMode(null)} className="text-sm text-gray-500 hover:text-gray-700 px-3 py-2">
+                      Cancel
+                    </button>
+                    <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700">
+                      Join
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+        </>,
+        document.body
       )}
     </div>
   )
