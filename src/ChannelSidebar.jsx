@@ -5,6 +5,7 @@ import {
   DndContext,
   DragOverlay,
   closestCenter,
+  pointerWithin,
   MouseSensor,
   TouchSensor,
   useSensor,
@@ -90,7 +91,7 @@ function CategorySection({ category, channels, selectedChannel, onSelectChannel,
   })
   const { setNodeRef: setBodyRef } = useDroppable({
     id: `body-${category.id}`,
-    data: { type: 'categoryBody', categoryId: category.id, zone: 'body' },
+    data: { type: 'categoryBody', categoryId: category.id, zone: 'body', empty: channels.length === 0 },
   })
 
   const lineBefore = drop?.kind === 'category' && drop.overId === category.id && drop.pos === 'before'
@@ -132,7 +133,7 @@ function CategorySection({ category, channels, selectedChannel, onSelectChannel,
       </div>
 
       {!collapsed && (
-        <div ref={setBodyRef} className="relative min-h-[8px]">
+        <div ref={setBodyRef} className={`relative ${channels.length === 0 ? 'min-h-[28px]' : 'min-h-[8px]'}`}>
           {lineInside && <DropLine className={drop.at === 'top' ? 'top-0' : 'bottom-0'} />}
           <SortableContext items={channels.map((c) => `ch-${c.id}`)} strategy={verticalListSortingStrategy}>
             {channels.map((ch) => (
@@ -169,15 +170,15 @@ function ServerMenu({ onOpenSettings }) {
   )
 }
 
-function UncategorizedDroppable({ children }) {
+function UncategorizedDroppable({ children, isEmpty }) {
   const drop = useContext(DropContext)
   const { setNodeRef } = useDroppable({
     id: 'body-uncategorized',
-    data: { type: 'categoryBody', categoryId: UNCATEGORIZED, zone: 'body' },
+    data: { type: 'categoryBody', categoryId: UNCATEGORIZED, zone: 'body', empty: !!isEmpty },
   })
   const lineInside = drop?.kind === 'inside' && drop.containerId === UNCATEGORIZED
   return (
-    <div ref={setNodeRef} className="relative min-h-[8px] mb-2">
+    <div ref={setNodeRef} className={`relative mb-2 ${isEmpty ? 'min-h-[28px]' : 'min-h-[8px]'}`}>
       {lineInside && <DropLine className="bottom-0" />}
       {children}
     </div>
@@ -433,12 +434,19 @@ function ChannelSidebar({ selectedChannel, setSelectedChannel, selectedServer, o
   // channels or on a category (its header or its body).
   const collisionDetection = (args) => {
     const activeType = args.active.data.current?.type
-    const containers = args.droppableContainers.filter((c) => {
-      const t = c.data.current?.type
-      if (activeType === 'category') return t === 'category'
-      return t === 'channel' || t === 'categoryBody'
+    const all = args.droppableContainers
+    if (activeType === 'category') {
+      return closestCenter({ ...args, droppableContainers: all.filter((c) => c.data.current?.type === 'category') })
+    }
+    // 1) Pointer is over a category header, or a category with no channels yet
+    const targets = all.filter((c) => {
+      const d = c.data.current
+      return d?.type === 'categoryBody' && (d.zone === 'header' || d.empty)
     })
-    return closestCenter({ ...args, droppableContainers: containers })
+    const hit = pointerWithin({ ...args, droppableContainers: targets })
+    if (hit.length > 0) return hit
+    // 2) Otherwise, the channel row nearest to the dragged item
+    return closestCenter({ ...args, droppableContainers: all.filter((c) => c.data.current?.type === 'channel') })
   }
 
   // Works out where the dragged item would land, based on how close the TOP
@@ -459,7 +467,19 @@ function ChannelSidebar({ selectedChannel, setSelectedChannel, selectedServer, o
     if (overData.type === 'channel') {
       if (overData.channelId === activeData.channelId) return null
       const mid = over.rect.top + over.rect.height / 2
-      return { kind: 'channel', overId: overData.channelId, pos: translated.top < mid ? 'before' : 'after' }
+      const center = translated.top + translated.height / 2
+      const pos = center < mid ? 'before' : 'after'
+
+      // Hide the line when dropping there wouldn't change anything
+      const groups = getGroupedChannels()
+      const list = Object.values(groups).find((g) => g.some((c) => c.id === overData.channelId)) || []
+      const ai = list.findIndex((c) => c.id === activeData.channelId)
+      const oi = list.findIndex((c) => c.id === overData.channelId)
+      if (ai !== -1) {
+        if (pos === 'before' && oi === ai + 1) return null
+        if (pos === 'after' && oi === ai - 1) return null
+      }
+      return { kind: 'channel', overId: overData.channelId, pos }
     }
 
     if (overData.type === 'categoryBody') {
@@ -584,7 +604,7 @@ function ChannelSidebar({ selectedChannel, setSelectedChannel, selectedServer, o
             onDragCancel={handleDragCancel}
           >
             <SortableContext items={grouped[UNCATEGORIZED].map((c) => `ch-${c.id}`)} strategy={verticalListSortingStrategy}>
-              <UncategorizedDroppable>
+              <UncategorizedDroppable isEmpty={grouped[UNCATEGORIZED].length === 0}>
                 {grouped[UNCATEGORIZED].map((ch) => (
                   <ChannelItem
                     key={ch.id}
