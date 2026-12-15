@@ -320,7 +320,7 @@ useEffect(() => {
       <div
   aria-hidden={bubblesOnly}
   style={{ transform: bubblesOnly ? `translateX(${swipeDir * 110}%)` : 'translateX(0)' }}
-  className="relative z-10 max-w-xl mx-auto w-full h-full flex flex-col px-4 pt-5 pb-3 md:px-0 md:pt-0 pointer-events-none transition-transform duration-300 ease-in-out"
+  className="relative z-10 max-w-xl mx-auto w-full h-full flex flex-col px-4 pt-6 pb-3 md:px-0 md:pt-6 pointer-events-none transition-transform duration-300 ease-in-out"
 >
         <div className="flex flex-col gap-3 mb-4">
           <DailyVerseCard />
