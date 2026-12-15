@@ -960,7 +960,7 @@ function App() {
   // ================= LOGGED-IN VIEW =================
   if (session) {
     return (
-      <div className={`flex h-dvh w-full overflow-hidden ${['home', 'resources', 'ministry', 'calendar'].includes(currentPage) ? 'bg-gray-100' : 'bg-white'}`} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+      <div className={`flex h-dvh w-full overflow-hidden isolate ${['home', 'resources', 'ministry', 'calendar'].includes(currentPage) ? 'bg-gray-100' : 'bg-white'}`} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
                <div
           className={`flex flex-shrink-0 fixed md:static top-0 bottom-[calc(58px_+_max(env(safe-area-inset-bottom)_-_14px,0px))] md:inset-y-0 z-50 md:z-auto pl-2 pt-0 pb-2 md:pl-3 md:pt-3 md:pb-3 transition-[left] duration-300 ease-in-out ${
             mobileServersOpen ? 'left-0' : '-left-[72px]'
@@ -1045,7 +1045,7 @@ function App() {
             />
           </div>
         </div>
-      <div className={`relative flex flex-col flex-1 min-w-0 ${['home', 'resources', 'ministry', 'calendar'].includes(currentPage) ? 'bg-gray-100' : 'bg-white'}`}>
+      <div className={`relative flex flex-col flex-1 min-w-0 ${['home', 'calendar'].includes(currentPage) ? 'bg-transparent' : ['resources', 'ministry'].includes(currentPage) ? 'bg-gray-100' : 'bg-white'}`}>
           {/* ---- HEADER: page switcher (Chat/Prayer Wall/Calendar) + avatar button that opens the dashboard dropdown ---- */}
           <div className="h-[88px] pt-5 md:h-[65px] md:pt-0 bg-white border-b border-gray-200 md:border md:rounded-3xl md:mx-3 md:mt-3 md:-mb-8 md:z-20 md:shadow-sm px-2 md:px-4 flex justify-between items-center relative">
             <img
