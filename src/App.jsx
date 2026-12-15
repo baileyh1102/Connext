@@ -1,3 +1,4 @@
+import LoadingScreen from './LoadingScreen'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from './supabaseClient'
 import Profile from './Profile'
@@ -30,6 +31,7 @@ import { usePresence, getEffectiveStatus } from './usePresence'
 function App() {
   // ---- AUTH STATE ----
   const [session, setSession] = useState(null)
+  const [authLoading, setAuthLoading] = useState(true)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
@@ -160,11 +162,11 @@ function App() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session)
+      setSession(session); setAuthLoading(false)
     })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session)
+      setSession(session); setAuthLoading(false)
     })
 
     return () => subscription.unsubscribe()
@@ -958,7 +960,8 @@ function App() {
   }
 
   // ================= LOGGED-IN VIEW =================
-  if (session) {
+   if (authLoading) return <LoadingScreen full />
+    if (session) {
     return (
       <div className={`flex h-dvh w-full overflow-hidden isolate ${['home', 'resources', 'ministry', 'calendar'].includes(currentPage) ? 'bg-gray-100' : 'bg-white'}`} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
                <div
