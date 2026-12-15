@@ -46,12 +46,43 @@ function ChannelItem({ ch, isSelected, onSelect, onOpenSettings, canManageChanne
       style={{ opacity: isDragging ? 0.4 : 1 }}
       {...attributes}
       {...listeners}
-      onClick={onSelect}
+      onClick={(e) => {
+        if (e.currentTarget._lpFired) { e.currentTarget._lpFired = false; return }
+        onSelect(e)
+      }}
+      onTouchStart={(e) => {
+        listeners?.onTouchStart?.(e)
+        const el = e.currentTarget
+        const t = e.touches[0]
+        el._lpStart = { x: t.clientX, y: t.clientY }
+        el._lpFired = false
+        clearTimeout(el._lp)
+        el._lp = setTimeout(() => {
+          el._lpFired = true
+          el.classList.add('long-press')
+          if (navigator.vibrate) navigator.vibrate(30)
+          onOpenSettings(ch)
+        }, 500)
+      }}
+      onTouchMove={(e) => {
+        const el = e.currentTarget
+        const s = el._lpStart
+        const t = e.touches[0]
+        if (s && Math.hypot(t.clientX - s.x, t.clientY - s.y) > 8) clearTimeout(el._lp)
+      }}
+      onTouchEnd={(e) => {
+        clearTimeout(e.currentTarget._lp)
+        e.currentTarget.classList.remove('long-press')
+      }}
+      onTouchCancel={(e) => {
+        clearTimeout(e.currentTarget._lp)
+        e.currentTarget.classList.remove('long-press')
+      }}
       onContextMenu={(e) => {
         e.preventDefault()
         onOpenSettings(ch)
       }}
-      className={`group relative flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer text-sm spring spring-hover ${
+      className={`group relative flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer text-sm select-none [-webkit-touch-callout:none] spring spring-hover ${
         isSelected ? 'bg-white/10 text-white jiggle-pop' : ''
       }`}
     >
@@ -68,7 +99,7 @@ function ChannelItem({ ch, isSelected, onSelect, onOpenSettings, canManageChanne
           e.stopPropagation()
           onOpenSettings(ch)
         }}
-        className="text-gray-400 hover:text-white px-1 opacity-0 group-hover:opacity-100"
+        className="hidden md:block text-gray-400 hover:text-white px-1 opacity-0 group-hover:opacity-100"
       >
         ⋮
       </button>

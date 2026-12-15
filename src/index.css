@@ -198,3 +198,6 @@ html.server-themed [style*="chat-bg"] {
 @media (prefers-reduced-motion: reduce) {
   .loader-dot, .loader-mascot { animation: none; }
 }
+
+/* Long-press squish on channel rows */
+.long-press { transform: scale(0.9) !important; }
