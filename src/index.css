@@ -130,7 +130,7 @@ input[type="date"]::-webkit-date-and-time-value {
 /* When a server uses the logo color theme, put the theme color behind the picture backgrounds (they have see-through areas) */
 html.server-themed [style*="background-image"][style*="mascot_stock_image"],
 html.server-themed [style*="--pg"]::before,
-html.server-themed [style*="phone-mascot-background"],
+html.server-themed [style*="background-image"][style*="phone-mascot-background"],
 html.server-themed [style*="chat-bg"] {
   background-color: var(--color-blue-200) !important;
 }
