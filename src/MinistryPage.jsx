@@ -1,3 +1,4 @@
+import phoneBg from './assets/phone-mascot-background.png'
 import { useEffect, useState, useCallback } from 'react'
 import { supabase } from './supabaseClient'
 import MinistryView from './MinistryView'
@@ -102,8 +103,8 @@ function MinistryPage({ currentUserId, serverId, canManage, isLeader, onChanged 
 
   return (
     <div
-      className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 md:pt-14 pb-10 w-full bg-gray-100 md:bg-transparent md:before:content-[''] md:before:fixed md:before:inset-0 md:before:-z-10 md:before:bg-cover md:before:bg-center md:before:[background-image:var(--pg)] [&>*]:max-w-3xl [&>*]:mx-auto [&>*]:w-full"
-      style={{ '--pg': `url(${pageBg})` }}
+      className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 md:pt-14 pb-10 w-full bg-gray-100 bg-transparent before:content-[''] before:fixed before:inset-0 before:-z-10 before:bg-cover before:bg-center before:[background-image:var(--pgm)] md:before:[background-image:var(--pg)] [&>*]:max-w-3xl [&>*]:mx-auto [&>*]:w-full"
+      style={{ '--pg': `url(${pageBg})`, '--pgm': `url(${phoneBg})` }}
     >
       {/* Warm welcome */}
       <div className="rounded-3xl bg-gradient-to-br from-indigo-700 to-blue-600 text-white p-5 md:p-7 shadow-md mb-5">

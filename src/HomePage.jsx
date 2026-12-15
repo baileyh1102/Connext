@@ -1,4 +1,5 @@
- import { useState, useEffect } from 'react'
+import phoneBg from './assets/phone-mascot-background.png'
+import { useState, useEffect } from 'react'
 import { supabase } from './supabaseClient'
 import ReactionPicker from './ReactionPicker'
 import homeBg from './assets/mascot_stock_image.png'
@@ -295,11 +296,12 @@ useEffect(() => {
 
     return (
     <div
-      className="relative flex-1 overflow-y-auto overflow-x-hidden touch-pan-y bg-gray-100 md:pt-8 no-scrollbar md:bg-transparent"
+      className="relative flex-1 overflow-y-auto overflow-x-hidden touch-pan-y bg-transparent md:pt-8 no-scrollbar"
       style={{ '--home-bg': `url(${homeBg})` }}
     >
       
       <div className="hidden md:block fixed inset-0 -z-10 bg-cover bg-center" style={{ backgroundImage: `url(${homeBg})` }} />
+      <div className="md:hidden fixed inset-0 -z-10 bg-cover bg-center" style={{ backgroundImage: `url(${phoneBg})` }} />
       {(bubblesRevealed || window.innerWidth >= 768) && (
         <div
           className={`absolute inset-0 transition-opacity duration-500 ${

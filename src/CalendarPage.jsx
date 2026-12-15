@@ -1,3 +1,4 @@
+import phoneBg from './assets/phone-mascot-background.png'
 import { useState, useEffect } from 'react'
 import { supabase } from './supabaseClient'
 import calendarBg from './assets/mascot_stock_image.png'
@@ -253,10 +254,11 @@ function CalendarPage({ selectedServer, isAdmin }) {
 
   return (
     <div
-      className="flex-1 overflow-y-auto bg-gray-100 md:bg-transparent md:pt-8 themed-scroll"
+      className="flex-1 overflow-y-auto bg-transparent md:pt-8 themed-scroll"
 
     >
       <div className="hidden md:block fixed inset-0 -z-10 bg-cover bg-center" style={{ backgroundImage: `url(${calendarBg})` }} />
+        <div className="md:hidden fixed inset-0 -z-10 bg-cover bg-center" style={{ backgroundImage: `url(${phoneBg})` }} />
       <div className="max-w-3xl mx-auto w-full p-4 md:p-6 pb-10">
         {/* ---- HERO ---- */}
         <div className="bg-gradient-to-br from-indigo-700 to-blue-600 text-white rounded-3xl shadow-md p-6">
